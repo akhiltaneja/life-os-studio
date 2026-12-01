@@ -7,6 +7,23 @@ import { av, avStack, empty, pStatus, stIcon } from '../ui/helpers.js';
 import { sortTasks } from '../shell/view-engine.js';
 import { actHtml, miniRow } from '../components/task-list.js';
 
+function projectLinks(p) {
+  const links = (Array.isArray(p.legacy?.references) ? p.legacy.references : []).flatMap(ref => {
+    if (typeof ref?.url !== 'string') return [];
+    try {
+      const url = new URL(ref.url);
+      if (url.username || url.password) return [];
+      if (url.protocol === 'https:') return [{ href: url.href, label: ref.label || url.hostname }];
+      if (/^codex:\/\/threads\/[0-9a-f-]{36}$/i.test(ref.url)) return [{ href: ref.url, label: ref.label || 'Codex chat' }];
+    } catch {
+      // Ignore malformed legacy references and embedded files.
+    }
+    return [];
+  });
+  if (!links.length) return '';
+  return `<section class="panel"><div class="panel-h"><h2>Project links</h2></div><ul class="panel-b" style="display:grid;gap:8px;margin:0;list-style:none">${links.map(link => `<li><a href="${esc(link.href)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;overflow-wrap:anywhere">${esc(link.label)}</a></li>`).join('')}</ul></section>`;
+}
+
 export function projOverview(p) {
   const ts = tasksOf(p.id);
   const pr = progressOf(p.id);
@@ -33,6 +50,7 @@ export function projOverview(p) {
         <section class="panel"><div class="panel-h"><h2>Coming up</h2><div class="acts"><button class="btn btn-sm btn-ghost" data-a="go" data-r="project" data-id="${p.id}" data-tab="list">View list</button></div></div>${soon.map(t => miniRow(t, { noProj: true })).join('') || empty('circle-check', 'Nothing scheduled', 'Tasks with due dates will show up here.', '', 'sm')}</section>
       </div>
       <div class="stack">
+        ${projectLinks(p)}
         <section class="panel"><div class="panel-h"><h2>Details</h2></div><div class="panel-b"><dl class="kv">
           <dt>${ic('circle-dot', 14)}Status</dt><dd><button class="pillbtn" data-a="pop" data-pop="pstatus" data-id="${p.id}">${pStatus(p.status)}</button></dd>
           <dt>${ic('user', 14)}Lead</dt><dd><span class="pillbtn">${av(p.lead, 'sm', false)}${esc(mem(p.lead)?.name)}</span></dd>
