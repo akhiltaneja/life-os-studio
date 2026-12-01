@@ -123,6 +123,7 @@ export function makeFocusable() {
   }
 }
 export function render() {
+  if (S.ui.landing) return;
   applyPrefs();
   const prevOv = render._ov || {};
   const ov = { pop: !!S.ui.pop, modals: S.ui.modals.length, drawer: S.ui.drawer, pal: !!S.ui.palette, sub: !!S.ui.subOpen };

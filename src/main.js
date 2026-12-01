@@ -55,12 +55,21 @@ import './actions/teams.js';
 import './actions/subtasks.js';
 import './actions/archive.js';
 import { openStoredWorkspace } from './features/private-workspace.js';
+import { showLanding } from './pages/landing.js';
 import { S, D } from './core/store.js';
 import { A } from './actions/actions.js';
 import { ROUTE_NAMES, render, go } from './shell/render.js';
 
+window.addEventListener('pageshow', event => {
+  if (event.persisted) location.reload();
+});
+
 (async function init() {
-  await openStoredWorkspace();
+  const session = await openStoredWorkspace();
+  if (!session.signedIn) {
+    showLanding(session.message);
+    return;
+  }
   document.documentElement.lang = 'en';
   if (!document.getElementById('sr-live')) {
     const l = document.createElement('div');
@@ -70,9 +79,7 @@ import { ROUTE_NAMES, render, go } from './shell/render.js';
     document.body.appendChild(l);
   }
   const h = (location.hash || '').slice(1);
-  const authRoutes = ['login', 'signup', 'forgot', 'reset', 'verify', 'onboarding'];
-  if (authRoutes.includes(h)) S.ui.auth = h;
-  else if (h && ROUTE_NAMES[h]) S.ui.route = h;
+  if (h && ROUTE_NAMES[h]) S.ui.route = h;
   else S.ui.route = S.prefs.home || 'home';
   render();
 })();

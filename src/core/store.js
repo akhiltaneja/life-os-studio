@@ -65,6 +65,7 @@ export const S = {
   prefs: Object.assign({}, DEFAULT_PREFS, saved?.prefs || {}),
   views: saved?.views || {},
   ui: {
+    landing: true,
     fx: {},
     auth: null,
     authStep: 'login',

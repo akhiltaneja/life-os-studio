@@ -150,14 +150,18 @@ export function renderSidebar() {
           .map(t => sItem('team', t.name, t.icon, { id: t.id }))
           .join('')}
       </div>
-      <div class="sgroup">
+      ${
+        d.imports?.includes('codex-history-curated-v1')
+          ? `<div class="sgroup">
         <div class="sgroup-h">Life OS</div>
         <a class="sitem" aria-label="Finance" href="https://life-os-smoky-psi.vercel.app/finance/overview">${ic('wallet', 16)}<span class="trunc">Finance</span></a>
         <a class="sitem" aria-label="Coffee tracker" href="https://life-os-smoky-psi.vercel.app/coffee">${ic('coffee', 16)}<span class="trunc">Coffee tracker</span></a>
-      </div>
+      </div>`
+          : ''
+      }
     </div>
     <div class="side-bot">
-      <button class="sitem" data-a="studioAccount" aria-label="Private workspace">${ic('lock', 16)}<span class="trunc" id="studio-sync">${esc(S.ui.studioStatus || 'Open private workspace')}</span></button>
+      <button class="sitem" data-a="studioAccount" aria-label="Workspace account">${ic('cloud', 16)}<span class="trunc" id="studio-sync">${esc(S.ui.studioStatus || 'Your workspace')}</span></button>
       <button class="sitem" data-a="pop" data-pop="help" ${u.collapsed ? 'data-tip="Help" data-tip-pos="right"' : ''}>${ic('circle-help', 16)}<span>Help & resources</span></button>
       ${sItem('settings', 'Settings', 'settings')}
       <button class="sitem" data-a="pop" data-pop="user" style="height:36px" ${u.collapsed ? 'data-tip="Profile" data-tip-pos="right"' : ''}>${av(d.me, 'presence', false)}<span class="trunc" style="color:var(--text);font-weight:500">${esc(S.prefs.name)}</span><span class="ct">${ic('chevrons-up-down', 13)}</span></button>

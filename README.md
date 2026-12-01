@@ -1,8 +1,8 @@
 # Life OS Studio
 
-Personal fork of [Gr8r Studio](https://github.com/gr8rstudio/gr8r-studio). The public browser workspace starts with an empty Projects list and keeps Studio’s Geist typography, navigation and task views. Upgrading removes untouched sample projects while retaining a previous browser save under its original storage key. Finance and Coffee link to the existing Life OS tools; neither dataset is copied into this repository.
+Personal fork of [Gr8r Studio](https://github.com/gr8rstudio/gr8r-studio). The public homepage includes an illustrative preview only. The workspace itself opens after sign-in and keeps Studio’s Geist typography, navigation and task views. The homepage does not publish saved workspace data.
 
-**Private projects:** provision an owner in Supabase Authentication, then use **Open private workspace** with that email and password/PIN. The private workspace starts empty. To restore a Life OS v1 JSON backup, click the private workspace status, select a backup and check the counts before confirming. Restore is available only in an empty workspace. Legacy fields and attachment bytes are retained inside the private snapshot. Demo edits never sync to Supabase.
+**Sign in:** use **Log in** with an existing Supabase Auth account. Each authenticated account opens its own workspace, empty until its first edit if no snapshot exists. Previously imported projects and attachment bytes remain with the account; there is no file step in this flow. Self-serve signup is not offered from the homepage. The existing Finance and Coffee pages are separate legacy tools, not account-scoped Studio modules.
 
 The deployment requires server-only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` and the owner-scoped table in [workspace-schema.sql](docs/workspace-schema.sql). No service-role key is needed. Writes use a revision check; if another device saves first, download your local changes before reloading. Private sessions expire after one hour. Prototype billing and team invitations are not real integrations.
 
