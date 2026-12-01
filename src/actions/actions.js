@@ -1445,10 +1445,11 @@ A.dupProject = el => {
 };
 A.archiveProject = el => {
   const p = proj(el.dataset.id);
+  if (!canSee(p) || p.archived) return;
   S.ui.pop = null;
   confirmDlg({
     title: `Archive ${p.name}?`,
-    body: 'The project will be hidden from the sidebar and project lists. Tasks, files, and comments are kept, and you can restore it from Settings → Projects.',
+    body: 'The project will be hidden from the sidebar and project lists. Its tasks, files, and comments are kept. You can restore or delete it from Archive → Projects.',
     ok: 'Archive project',
     icon: 'archive',
     run: () => {
@@ -1467,37 +1468,40 @@ A.archiveProject = el => {
 };
 A.restoreProject = el => {
   const p = proj(el.dataset.id);
+  if (!canSee(p) || !p.archived) return;
   mutate(() => {
     p.archived = false;
     p.archivedAt = null;
   });
   toast(`Restored ${p.name}`);
 };
+A.openProjectArchive = () => {
+  S.ui.archTab = 'projects';
+  go('archive');
+};
 A.delProject = el => {
   const p = proj(el.dataset.id);
+  if (S.ui.route !== 'archive' || !canSee(p) || !p.archived) return;
   S.ui.pop = null;
-  const n = tasksOf(p.id).length;
+  const projectTasks = () => D().tasks.filter(t => t.project === p.id);
+  const n = projectTasks().length;
   confirmDlg({
     title: `Delete ${p.name}?`,
-    body: `This permanently deletes the project and its <b>${n} task${n === 1 ? '' : 's'}</b>, files, and comments for everyone. This can't be undone.`,
+    body: `This deletes the project and its <b>${n} task${n === 1 ? '' : 's'}</b>, files, and comments from this workspace.`,
     ok: 'Delete project',
     danger: true,
     typeName: p.name,
     run: () => {
+      if (S.ui.route !== 'archive' || proj(p.id) !== p || !p.archived || !canSee(p)) return;
       const snap = snapshot();
       if (
         mutate(() => {
-          const ids = tasksOf(p.id).map(t => t.id);
-          D()
-            .tasks.filter(t => t.project === p.id)
-            .forEach(t => ids.push(t.id));
-          deleteTasks(ids);
+          deleteTasks(projectTasks().map(t => t.id));
           D().projects = D().projects.filter(x => x !== p);
           D().projOrder = D().projOrder.filter(x => x !== p.id);
           D().files = D().files.filter(f => f.project !== p.id);
         })
       ) {
-        if (S.ui.route === 'project' && S.ui.params.id === p.id) go('projects');
         toast(`Deleted ${p.name}`, { action: 'Undo', onAction: () => restore(snap) });
       }
     },

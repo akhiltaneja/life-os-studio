@@ -44,9 +44,7 @@ export function ctxMenu(p) {
       (siblings.length > 1 ? sep : '') +
       (index > 0 ? I('projUp', 'arrow-up', 'Move up in sidebar') : '') +
       (index !== -1 && index < siblings.length - 1 ? I('projDown', 'arrow-down', 'Move down in sidebar') : '') +
-      sep +
-      I('archiveProject', 'archive', pr.status === 'complete' ? 'Archive' : 'Archive project') +
-      I('delProject', 'trash-2', 'Delete project', 'danger')
+      (!pr.archived ? sep + I('archiveProject', 'archive', 'Archive project') : '')
     );
   }
   if (p.ctx === 'column') {
