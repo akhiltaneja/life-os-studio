@@ -3,6 +3,7 @@ import { TODAY, diffD, esc, parse, relDate } from '../core/utils.js';
 import { ic } from '../core/icons.js';
 import { LB, PR, PSTAT, ST } from '../core/constants.js';
 import { D, mem, pColor } from '../core/store.js';
+import { projectArt } from './project-art.js';
 
 export function av(id, cls = '', tip = true) {
   const m = mem(id);
@@ -44,7 +45,14 @@ export function prIcon(p, s = 14) {
 export const stPill = st => `${stIcon(st)}<span>${ST[st].name}</span>`;
 export const prPill = p => `${prIcon(p)}<span>${PR[p || 'none'].name}</span>`;
 export const lbl = id => (LB[id] ? `<span class="lbl" style="--c:${LB[id].c}"><i></i>${LB[id].name}</span>` : '');
-export const pIcon = (p, cls = '', s = 15) => `<span class="picon ${cls}" style="--c:${pColor(p)}">${ic(p.icon, s)}</span>`;
+export function projectMark(p, s = 15) {
+  const art = projectArt(p);
+  if (art?.src) return `<img src="${art.src}" alt="" width="${s + 2}" height="${s + 2}" style="display:block;object-fit:contain;border-radius:3px">`;
+  if (art?.initials)
+    return `<b aria-hidden="true" style="color:var(--text);background:color-mix(in srgb,${art.color} 22%,transparent);display:grid;place-items:center;aspect-ratio:1;width:${s + 4}px;border-radius:4px;font-size:${Math.round(s * 0.61)}px;font-weight:650;line-height:1">${esc(art.initials)}</b>`;
+  return ic(p.icon, s);
+}
+export const pIcon = (p, cls = '', s = 15) => `<span class="picon ${cls}" style="--c:${pColor(p)}">${projectMark(p, s)}</span>`;
 export const pStatus = s => `<span class="pstatus" style="--c:${PSTAT[s].c}"><i></i>${PSTAT[s].name}</span>`;
 export function dueHtml(t, withIcon = true) {
   if (!t.due) return '';
