@@ -1,5 +1,5 @@
 import { A } from '../actions/actions.js';
-import { DEFAULT_PREFS, S, usePrivateStorage } from '../core/store.js';
+import { DEFAULT_PREFS, S, normalizeProfile, usePrivateStorage } from '../core/store.js';
 import { seed } from '../data/seed.js';
 import { convertBackup } from './legacy-import.js';
 import { render } from '../shell/render.js';
@@ -36,8 +36,8 @@ function emptySnapshot() {
   data.ws = { name: 'Life OS', url: 'life-os', c: '#232323' };
   data.workspaces = [{ ...data.ws, id: 'w1', plan: 'Personal' }];
   data.teams = [];
-  data.members = [{ id: data.me, name: 'Owner', email: '', role: 'Owner', title: '', team: '', c: '#6556ae', status: 'active', last: 0, tz: '' }];
-  return { data, prefs: { ...DEFAULT_PREFS, name: 'Owner', title: '', tz: 'Asia/Kolkata' }, views: {}, collapsed: false };
+  data.members = [{ id: data.me, name: DEFAULT_PREFS.name, email: '', role: 'Owner', title: '', team: '', c: '#6556ae', status: 'active', last: 0, tz: '' }];
+  return { data, prefs: { ...DEFAULT_PREFS, tz: 'Asia/Kolkata' }, views: {}, collapsed: false };
 }
 async function flush() {
   if (!active || !dirty || busy || blocked) return;
@@ -166,7 +166,7 @@ export async function openStoredWorkspace() {
     const row = await api('GET');
     revision = row.revision;
     owner = row.owner_id;
-    const snap = row.snapshot || emptySnapshot();
+    const snap = normalizeProfile(row.snapshot || emptySnapshot());
     usePrivateStorage(enqueue);
     S.data = snap.data;
     S.prefs = { ...DEFAULT_PREFS, ...snap.prefs };

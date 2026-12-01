@@ -4,6 +4,7 @@ import { addD, iso, uid } from '../core/utils.js';
 export function seed() {
   const data = legacySeed();
   for (const key of ['projects', 'tasks', 'projOrder', 'comments', 'files', 'activity', 'notifs', 'events', 'savedViews', 'recentSearches']) data[key] = [];
+  data.members[0] = { ...data.members[0], name: 'Akhil', title: '', email: '' };
   return data;
 }
 

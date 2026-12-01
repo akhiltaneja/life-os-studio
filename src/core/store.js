@@ -17,21 +17,34 @@ export const DEFAULT_PREFS = {
   motion: 'system',
   home: 'home',
   openTasks: 'drawer',
-  name: 'Tanjim Islam',
-  title: 'Head of Product',
+  name: 'Akhil',
+  title: '',
 };
+export function normalizeProfile(snapshot) {
+  const prefs = { ...snapshot.prefs };
+  if (prefs.name === 'Tanjim Islam') {
+    prefs.name = DEFAULT_PREFS.name;
+    if (prefs.title === 'Head of Product') prefs.title = DEFAULT_PREFS.title;
+  }
+  const data = snapshot.data;
+  const own = data.members?.find(member => member.id === data.me);
+  if (!own || own.name !== 'Tanjim Islam' || own.email !== 'hello@gr8rstudio.com') return { ...snapshot, prefs };
+  const member = { ...own, name: prefs.name || DEFAULT_PREFS.name, email: '' };
+  if (member.title === 'Head of Product') member.title = prefs.title || '';
+  return { ...snapshot, prefs, data: { ...data, members: data.members.map(m => (m.id === own.id ? member : m)) } };
+}
 export function load() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) {
       const j = JSON.parse(raw);
-      if (j && j.data && j.data.tasks) return j;
+      if (j && j.data && j.data.tasks) return normalizeProfile(j);
     }
     const old = localStorage.getItem('lifeos.studio.demo.v1');
     if (old) {
       const snapshot = JSON.parse(old);
       if (Array.isArray(snapshot?.data?.tasks) && Array.isArray(snapshot?.data?.projects)) {
-        const migrated = { ...snapshot, data: cleanSampleProjects(snapshot.data) };
+        const migrated = normalizeProfile({ ...snapshot, data: cleanSampleProjects(snapshot.data) });
         // Never overwrite the original snapshot. A full store may still be used in memory.
         try {
           localStorage.setItem(STORE_KEY, JSON.stringify(migrated));
