@@ -1,4 +1,10 @@
-# Gr8r Studio
+# Life OS Studio
+
+Personal fork of [Gr8r Studio](https://github.com/gr8rstudio/gr8r-studio). The public demo preserves the upstream sample workspace, Geist typography, navigation and task views. Finance and Coffee link to the existing Life OS tools; neither dataset is copied into this repository.
+
+**Private projects:** provision an owner in Supabase Authentication, then use **Open private workspace** with that email and password/PIN. The private workspace starts empty. To restore a Life OS v1 JSON backup, click the private workspace status, select a backup and check the counts before confirming. Restore is available only in an empty workspace. Legacy fields and attachment bytes are retained inside the private snapshot. Demo edits never sync to Supabase.
+
+The deployment requires server-only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` and the owner-scoped table in [workspace-schema.sql](docs/workspace-schema.sql). No service-role key is needed. Writes use a revision check; if another device saves first, download your local changes before reloading. Private sessions expire after one hour. Prototype billing and team invitations are not real integrations.
 
 A calm, structured project management workspace: home dashboard, inbox, my tasks, projects with
 board / list / table / calendar / timeline / files views, members, teams, activity and settings.

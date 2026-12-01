@@ -3,7 +3,7 @@ import { TODAY, diffD, iso, parse, uid } from './utils.js';
 import { PCOLORS, TEAMS_SEED } from './constants.js';
 import { seed } from '../data/seed.js';
 
-export const STORE_KEY = 'gr8r.v2';
+export const STORE_KEY = 'lifeos.studio.demo.v1';
 export const DEFAULT_PREFS = {
   theme: 'system',
   accent: 'indigo',
@@ -83,7 +83,13 @@ export const S = {
   },
 };
 export let _saveT;
+let onPrivateSave;
+export function usePrivateStorage(saver) {
+  clearTimeout(_saveT);
+  onPrivateSave = saver;
+}
 export function save() {
+  if (onPrivateSave) return onPrivateSave();
   clearTimeout(_saveT);
   _saveT = setTimeout(() => {
     try {
