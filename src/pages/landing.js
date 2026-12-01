@@ -1,38 +1,29 @@
 import { ic } from '../core/icons.js';
 import { signIn } from '../features/private-workspace.js';
 
-const sample = [
-  ['Plan', 'Map the next release', 'Set up a morning routine'],
-  ['In progress', 'Design a personal dashboard', 'Review the weekly plan'],
-  ['Done', 'Set up my workspace', 'Write the project brief'],
-];
-
 export function showLanding(message = '') {
   document.title = 'Life OS Studio — Your personal workspace';
   const app = document.getElementById('app');
   app.innerHTML = `<div class="studio-landing">
-    <header class="studio-nav"><a href="/" class="studio-wordmark"><span class="studio-mark">${ic('layers', 18)}</span>Life OS <span class="studio-wordmark-sub">Studio</span></a>
-      <a class="studio-preview-link" href="#workspace-preview">Workspace preview</a>
-      <button class="studio-button studio-button-outline" type="button" data-studio-login>Log in</button>
+    <header class="studio-nav">
+      <a href="/" class="studio-wordmark">Life OS Studio</a>
+      <a href="/" class="studio-mark" aria-label="Life OS Studio home">${ic('layers', 19)}</a>
+      <div class="studio-nav-actions">
+        <a class="studio-preview-link" href="#workspace-preview">Workspace preview</a>
+        <button class="studio-button studio-button-outline" type="button" data-studio-login>Log in</button>
+      </div>
     </header>
     <main>
       <section class="studio-hero">
-        <span class="studio-kicker"><i></i> Your personal workspace</span>
-        <h1>Make room<br>for what matters.</h1>
-        <p>A calm place to organize projects, keep track of tasks, and pick up where you left off on any device.</p>
-        <button class="studio-button" type="button" data-studio-login>Log in to Studio ${ic('arrow-right', 16)}</button>
+        <h1>A calmer workspace<br>for work and life.</h1>
+        <p>Organize your projects and tasks, all in one place.</p>
+        <div class="studio-action"><button class="studio-button" type="button" data-studio-login>Log in to Studio ${ic('arrow-right', 16)}</button></div>
         <p class="studio-connection" role="status"></p>
       </section>
-      <section class="studio-preview" id="workspace-preview" aria-label="Illustration of the project workspace">
-        <div class="studio-windowbar"><i></i><i></i><i></i><span>Life OS Studio</span></div>
-        <div class="studio-mock">
-          <div class="studio-mock-side"><b>Life OS</b><span>${ic('house', 14)} Home</span><span class="studio-selected">${ic('folder-kanban', 14)} Projects</span><span>${ic('list-checks', 14)} Tasks</span></div>
-          <div class="studio-mock-main"><div class="studio-mock-head"><small>PROJECTS / WORKSPACE</small><h2>Make a plan</h2><p>See what’s next and what you’ve finished.</p></div>
-            <div class="studio-columns">${sample.map(([name, ...cards], i) => `<div class="studio-column"><b><i class="studio-dot d${i}"></i>${name}</b>${cards.map((card, j) => `<div class="studio-task-preview"><small>ST-${i * 2 + j + 1}</small><p>${card}</p><span>${i === 2 ? 'Completed' : 'Personal'}</span></div>`).join('')}</div>`).join('')}</div>
-          </div>
-        </div>
-      </section>
-      <div class="studio-preview-note">Illustrative workspace · No personal data shown</div>
+      <figure class="studio-preview" id="workspace-preview">
+        <img src="/studio-workspace-preview.webp" width="1536" height="1024" fetchpriority="high" alt="Illustrative Life OS Studio project board with fictional weekend tasks arranged in To do, In progress, and Done columns.">
+        <figcaption>Fictional workspace preview. No personal data shown.</figcaption>
+      </figure>
     </main>
     <footer class="studio-footer"><span>Life OS Studio</span><span>Your projects, tied to your account.</span></footer>
   </div>`;
