@@ -7,6 +7,7 @@ import { FT, av, filePrev, lbl, prPill, stPill } from '../ui/helpers.js';
 import { focusKey, render } from '../shell/render.js';
 import { teamModal } from '../features/teams.js';
 import { PROJECT_CATEGORIES, projectCategory, UNCATEGORIZED } from '../core/project-organization.js';
+import { PROJECT_LINK_FIELDS } from '../core/project-links.js';
 import { projOverview } from '../views/project-overview.js';
 
 export function openModal(m) {
@@ -142,6 +143,28 @@ export const TEMPLATES = [
     tasks: ['Brain dump ideas', 'Pick top 3 priorities', 'Schedule focus time', 'Weekly review'],
   },
 ];
+function projectLinkFields(drafts) {
+  const error = S.ui.errors.projectLink;
+  return `<fieldset class="project-link-fields"><legend class="label">Project links</legend>
+    ${drafts
+      .map(({ url, label }, i) => {
+        const field = PROJECT_LINK_FIELDS[i];
+        const id = 'p-link-' + i;
+        return `<div class="project-link-field">
+        <label class="label row" for="${id}">${ic(field?.icon || 'link', 14)}${field?.name || 'Additional link'}</label>
+        <div class="project-link-inputs">
+          ${field ? '' : `<input class="input" id="p-link-label-${i}" value="${esc(label)}" data-in="pformLink" data-i="${i}" data-f="label" maxlength="120" aria-label="Link name (optional)" placeholder="Name (optional)">`}
+          <input class="input ${error?.index === i ? 'is-error' : ''}" id="${id}" data-in="pformLink" data-i="${i}" data-f="url" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="2048" placeholder="${field?.placeholder || 'https://…'}" value="${esc(url)}"${error?.index === i ? ' aria-invalid="true" aria-describedby="project-link-error"' : ''}>
+          ${field ? '' : `<button class="ibtn ibtn-sm" type="button" data-a="removeProjectLink" data-i="${i}" aria-label="Remove additional link">${ic('x', 14)}</button>`}
+        </div>
+        ${error?.index === i ? `<span class="err" id="project-link-error" role="alert">${esc(error.message)}</span>` : ''}
+      </div>`;
+      })
+      .join('')}
+    <button class="btn btn-ghost btn-sm" type="button" data-a="addProjectLink">${ic('plus', 13)}Add another link</button>
+  </fieldset>`;
+}
+
 export function projectModal(m, H) {
   const f = S.ui.pform;
   const err = S.ui.errors.pname;
@@ -154,13 +177,14 @@ export function projectModal(m, H) {
     ]),
   ].sort();
   return `${H(m.edit ? 'Project settings' : 'New project', m.edit ? '' : 'Projects hold tasks, files, and conversations for one body of work.')}
-  <form class="modal-b" data-submit="submitProject">
+  <form class="modal-b" data-submit="submitProject" data-keep="project-settings">
     <div class="row" style="gap:10px;align-items:flex-start">
       <button type="button" class="picon lg" style="--c:${PCOLORS[f.color]};cursor:default;flex-shrink:0;margin-top:22px" aria-hidden="true" tabindex="-1">${ic(f.icon, 18)}</button>
       <div class="field grow"><label class="label" for="p-name">Project name</label><input class="input ${err ? 'is-error' : ''}" id="p-name" data-in="pform" data-f="name" value="${esc(f.name)}" placeholder="e.g. Website Redesign" autofocus aria-invalid="${!!err}">${err ? `<span class="err">${ic('circle-alert', 12)}${err}</span>` : ''}</div>
     </div>
     <div class="field"><label class="label" for="p-desc">Description</label><textarea class="textarea" id="p-desc" data-in="pform" data-f="desc" rows="2" placeholder="What is this project about?">${esc(f.desc)}</textarea></div>
     <div class="field"><label class="label" for="p-category">Category</label><input class="input" id="p-category" list="project-categories" data-in="pform" data-f="category" value="${esc(f.category || '')}" maxlength="48" placeholder="Choose or type a category"><datalist id="project-categories">${categories.map(c => `<option value="${esc(c)}"></option>`).join('')}</datalist></div>
+    ${projectLinkFields(f.linkDrafts)}
     <div class="row" style="gap:16px;align-items:flex-start;flex-wrap:wrap">
       <div class="field" style="flex:1;min-width:220px"><span class="label">Icon</span><div class="iconpick" role="radiogroup" aria-label="Icon">${PICONS.map(i => `<button type="button" role="radio" aria-checked="${f.icon === i}" class="${f.icon === i ? 'on' : ''}" data-a="pformSet" data-f="icon" data-v="${i}" aria-label="${i}">${ic(i, 15)}</button>`).join('')}</div></div>
       <div class="field"><span class="label">Color</span><div class="swatches" role="radiogroup" aria-label="Color" style="max-width:140px">${Object.entries(

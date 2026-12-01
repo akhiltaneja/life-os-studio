@@ -7,21 +7,6 @@ import { av, avStack, empty, pStatus, stIcon } from '../ui/helpers.js';
 import { sortTasks } from '../shell/view-engine.js';
 import { actHtml, miniRow } from '../components/task-list.js';
 
-export function projectLinks(p) {
-  return (Array.isArray(p.legacy?.references) ? p.legacy.references : []).flatMap(ref => {
-    if (typeof ref?.url !== 'string') return [];
-    try {
-      const url = new URL(ref.url);
-      if (url.username || url.password) return [];
-      if (url.protocol === 'https:') return [{ href: url.href, label: ref.label || url.hostname }];
-      if (/^codex:\/\/threads\/[0-9a-f-]{36}$/i.test(ref.url)) return [{ href: ref.url, label: ref.label || 'Codex chat' }];
-    } catch {
-      // Ignore malformed legacy references and embedded files.
-    }
-    return [];
-  });
-}
-
 export function projectHeaderProgress(tasks) {
   const done = tasks.filter(t => t.status === 'done').length;
   const percent = tasks.length ? Math.round((done / tasks.length) * 100) : 0;

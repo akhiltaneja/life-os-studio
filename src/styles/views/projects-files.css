@@ -191,6 +191,40 @@
 .project-links-empty {
   padding: 8px;
 }
+.project-link-fields {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 10px;
+  gap: 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+}
+.project-link-fields legend {
+  padding: 0 5px;
+}
+.project-link-fields > .btn {
+  align-self: flex-start;
+}
+.project-link-field {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+.project-link-inputs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.project-link-inputs input {
+  flex: 1 1 125px;
+  min-width: 0;
+}
+.project-link-inputs input[inputmode='url'] {
+  flex-basis: 165px;
+}
 @media (max-width: 700px) {
   .project-overview-body .grid2 {
     grid-template-columns: minmax(0, 1fr);

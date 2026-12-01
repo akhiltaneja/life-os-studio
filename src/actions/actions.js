@@ -5,6 +5,7 @@ import { $, $$, TODAY, addD, dOff, esc, fmtDate, iso, parse, uid } from '../core
 import { PR, PSTAT, ST } from '../core/constants.js';
 import { seed } from '../data/seed.js';
 import { normalizeCategory, projectCategory, UNCATEGORIZED } from '../core/project-organization.js';
+import { PROJECT_LINK_FIELDS, projectLinkDrafts, projectLinks, validateProjectLinks } from '../core/project-links.js';
 import { isWorkspaceUiChoice } from '../core/workspace-preferences.js';
 import {
   D,
@@ -1248,6 +1249,7 @@ A.clearProjFilters = () => {
 };
 A.newProject = () => {
   S.ui.pform = { name: '', desc: '', icon: 'folder', color: 'indigo', team: me().team, lead: D().me, due: dOff(30), tmpl: 'blank' };
+  S.ui.pform.linkDrafts = projectLinkDrafts({});
   S.ui.errors = {};
   S.ui.pop = null;
   openModal({ type: 'project' });
@@ -1267,8 +1269,10 @@ IN.projGrouping = el => {
 };
 A.editProject = el => {
   const p = proj(el.dataset.id);
+  if (!canSee(p)) return;
   S.ui.pop = null;
   S.ui.pform = { name: p.name, desc: p.desc, icon: p.icon, color: p.color, team: p.team, lead: p.lead, due: p.due, tmpl: 'blank' };
+  S.ui.pform.linkDrafts = projectLinkDrafts(p);
   const category = projectCategory(p);
   S.ui.pform.category = category === UNCATEGORIZED ? '' : category;
   S.ui.errors = {};
@@ -1284,6 +1288,31 @@ IN.pform = el => {
     S.ui.errors.pname = null;
     render();
   }
+};
+IN.pformLink = el => {
+  const index = Number(el.dataset.i);
+  const draft = S.ui.pform.linkDrafts[index];
+  if (!draft) return;
+  draft[el.dataset.f] = el.value;
+  if (S.ui.errors.projectLink?.index === index) {
+    delete S.ui.errors.projectLink;
+    render();
+  }
+};
+A.addProjectLink = () => {
+  const drafts = S.ui.pform.linkDrafts;
+  drafts.push({ url: '', label: '' });
+  render();
+  $('#p-link-' + (drafts.length - 1))?.focus();
+};
+A.removeProjectLink = el => {
+  const index = Number(el.dataset.i);
+  const drafts = S.ui.pform.linkDrafts;
+  if (index < PROJECT_LINK_FIELDS.length || !drafts[index]) return;
+  drafts.splice(index, 1);
+  delete S.ui.errors.projectLink;
+  render();
+  ($('#p-link-' + index) || $('[data-a="addProjectLink"]'))?.focus();
 };
 A.pformSet = el => {
   S.ui.pform[el.dataset.f] = el.dataset.v;
@@ -1324,6 +1353,7 @@ export function createProject(f, tmplId) {
     start: dOff(0),
     fav: false,
     category: normalizeCategory(f.category),
+    links: f.links || [],
     members: [...new Set([D().me, f.lead])],
     desc: f.desc || 'No description yet.',
     milestones: [],
@@ -1358,6 +1388,14 @@ A.submitProject = () => {
     $('#p-name')?.focus();
     return;
   }
+  const { links, index, error } = validateProjectLinks(f.linkDrafts);
+  if (error) {
+    S.ui.errors.projectLink = { index, message: error };
+    render();
+    $('#p-link-' + index)?.focus();
+    return;
+  }
+  f.links = links;
   if (m.edit) {
     const p = proj(m.edit);
     if (
@@ -1366,6 +1404,7 @@ A.submitProject = () => {
           name: f.name,
           desc: f.desc,
           category: f.category,
+          links: f.links,
           icon: f.icon,
           color: f.color,
           team: f.team,
@@ -1398,7 +1437,8 @@ A.dupProject = el => {
   let n;
   mutate(() => {
     const category = projectCategory(p);
-    n = createProject({ ...p, category: category === UNCATEGORIZED ? '' : category, name: p.name + ' copy' }, 'blank');
+    const links = projectLinks(p).map(({ url, label }) => ({ url, label }));
+    n = createProject({ ...p, category: category === UNCATEGORIZED ? '' : category, links, name: p.name + ' copy' }, 'blank');
     tasksOf(p.id).forEach(t => createTask({ ...JSON.parse(JSON.stringify(t)), id: uid('t'), key: undefined, project: n.id, status: 'todo' }));
   });
   toast(`Duplicated ${p.name}`, { action: 'Open', onAction: () => go('project', { id: n.id }) });

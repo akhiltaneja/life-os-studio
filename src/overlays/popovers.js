@@ -9,7 +9,7 @@ import { FIELDS, viewOf } from '../shell/view-engine.js';
 import { TCOLS } from '../views/table.js';
 import { startOfWeek } from '../views/calendar.js';
 import { ctxMenu } from './context-menu.js';
-import { projectLinks } from '../views/project-overview.js';
+import { projectLinks } from '../core/project-links.js';
 
 export function openPop(el, extra = {}) {
   const r = el.getBoundingClientRect();
@@ -106,8 +106,8 @@ export function popHtml(p) {
         '<div class="mh">Project links</div>' +
         (links
           .map(
-            ({ href, label }) =>
-              `<a class="mi" role="menuitem" href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(label)}">${ic('link', 14)}<span class="trunc grow">${esc(label)}</span></a>`,
+            ({ url, label, icon, name }) =>
+              `<a class="mi" role="menuitem" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(label || name)}">${ic(icon, 15, `project-link-icon-${icon}`)}<span class="trunc grow">${esc(label || name)}</span></a>`,
           )
           .join('') || '<div class="project-links-empty muted" role="status">No links yet</div>');
       break;
