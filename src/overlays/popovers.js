@@ -9,6 +9,7 @@ import { FIELDS, viewOf } from '../shell/view-engine.js';
 import { TCOLS } from '../views/table.js';
 import { startOfWeek } from '../views/calendar.js';
 import { ctxMenu } from './context-menu.js';
+import { projectLinks } from '../views/project-overview.js';
 
 export function openPop(el, extra = {}) {
   const r = el.getBoundingClientRect();
@@ -96,6 +97,21 @@ export function popHtml(p) {
     style = '';
   const t = ['status', 'priority', 'assignee', 'labels', 'date', 'project', 'deps', 'recur', 'estimate'].includes(p.type) ? tgt(p) : null;
   switch (p.type) {
+    case 'projectLinks': {
+      const project = proj(p.id);
+      if (!canSee(project)) break;
+      const links = projectLinks(project);
+      cls = 'project-link-menu';
+      inner =
+        '<div class="mh">Project links</div>' +
+        (links
+          .map(
+            ({ href, label }) =>
+              `<a class="mi" role="menuitem" href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(label)}">${ic('link', 14)}<span class="trunc grow">${esc(label)}</span></a>`,
+          )
+          .join('') || '<div class="project-links-empty muted" role="status">No links yet</div>');
+      break;
+    }
     case 'create':
       inner = `<div class="mh">Create</div><button class="mi" data-a="newTask">${ic('circle-check', 15)}Task<span class="r"><kbd>N</kbd></span></button><button class="mi" data-a="newProject">${ic('folder-plus', 15)}Project<span class="r"><kbd>P</kbd></span></button><button class="mi" data-a="newTeam">${ic('users', 15)}Team</button><div class="msep"></div><button class="mi" data-a="invite">${ic('user-plus', 15)}Invite member</button>`;
       style = 'width:220px';

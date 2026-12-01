@@ -130,6 +130,71 @@
   font-weight: 600;
   margin: 0;
   letter-spacing: -0.018em;
+  min-width: 0;
+}
+.proj-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--r-sm);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.proj-title .i {
+  flex: none;
+  color: var(--text-3);
+}
+.proj-title:hover {
+  color: var(--accent);
+}
+.proj-quick,
+.proj-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.proj-progress {
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+.proj-progress-track {
+  width: 48px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.proj-progress-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--st-done);
+}
+.modal.project-overview-modal {
+  max-width: 860px;
+}
+.project-overview-body .grid2 {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+.project-about {
+  font-size: var(--fs);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pop.project-link-menu {
+  width: min(260px, calc(100vw - 16px));
+}
+.project-links-empty {
+  padding: 8px;
+}
+@media (max-width: 700px) {
+  .project-overview-body .grid2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 /* tabs bleed to the edges; the first label still starts on the gutter (tab has 10px side padding) */
 .proj-h .tabs {

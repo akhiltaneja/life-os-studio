@@ -3,13 +3,12 @@
    ===================================================================== */
 import { esc } from '../core/utils.js';
 import { ic } from '../core/icons.js';
-import { PSTAT } from '../core/constants.js';
 import { D, S, canSee, proj, tasksOf } from '../core/store.js';
-import { avStack, empty, pIcon } from '../ui/helpers.js';
+import { empty, pIcon } from '../ui/helpers.js';
 import { applyView, groupTasks, viewOf, viewToolbar } from '../shell/view-engine.js';
 import { listHtml } from '../components/task-list.js';
 import { page404, stateDenied } from './errors.js';
-import { projActivity, projOverview } from '../views/project-overview.js';
+import { projActivity, projectHeaderProgress } from '../views/project-overview.js';
 import { boardHtml } from '../views/board.js';
 import { tableHtml } from '../views/table.js';
 import { calendarHtml } from '../views/calendar.js';
@@ -17,7 +16,6 @@ import { timelineHtml, tlControls } from '../views/timeline.js';
 import { filesHtml } from '../views/files.js';
 
 export const PTABS = [
-  ['overview', 'Overview', 'layout-dashboard'],
   ['board', 'Board', 'square-kanban'],
   ['list', 'List', 'list'],
   ['table', 'Table', 'table-2'],
@@ -31,7 +29,7 @@ export function pageProject() {
   const p = proj(S.ui.params.id);
   if (!p) return page404();
   if (!canSee(p)) return stateDenied(p);
-  const tab = S.ui.params.tab || 'board';
+  const tab = S.ui.params.tab && S.ui.params.tab !== 'overview' ? S.ui.params.tab : 'board';
   const views = D().savedViews.filter(v => v.project === p.id);
   let body = '';
   const key = 'p:' + p.id;
@@ -47,24 +45,24 @@ export function pageProject() {
       }
       body = taskViewBody(sv.type, applyView(ts, viewOf(k)), k, p);
     }
-  } else if (tab === 'overview') body = projOverview(p);
-  else if (tab === 'files') body = filesHtml(p.id);
+  } else if (tab === 'files') body = filesHtml(p.id);
   else if (tab === 'activity') body = projActivity(p);
   else body = taskViewBody(tab, applyView(ts, viewOf(key)), key, p);
+  const linksOpen = S.ui.pop?.type === 'projectLinks' && S.ui.pop.id === p.id;
 
   return `<div class="page flush">
     <div class="proj-h">
       <div class="t">
         ${pIcon(p, 'lg', 18)}
-        <h1>${esc(p.name)}</h1>
-        <button class="ibtn ibtn-sm" data-a="togglePinProj" data-id="${p.id}" data-tip="${p.pinned ? 'Unpin project' : 'Pin project'}" aria-label="${p.pinned ? 'Unpin project' : 'Pin project'}" aria-pressed="${!!p.pinned}" style="${p.pinned ? 'color:var(--accent)' : ''}">${ic('pin', 15)}</button>
-        <button class="ibtn ibtn-sm" data-a="toggleFavProj" data-id="${p.id}" data-tip="${p.fav ? 'Remove from favorites' : 'Add to favorites'}" aria-pressed="${p.fav}" aria-label="Favorite" style="${p.fav ? 'color:var(--amber)' : ''}">${ic('star', 15)}</button>
-        <button class="pillbtn bordered" data-a="pop" data-pop="pstatus" data-id="${p.id}" aria-label="Project status" style="height:24px"><span class="pdot" style="--c:${PSTAT[p.status].c};border-radius:50%;width:7px;height:7px"></span>${PSTAT[p.status].name}${ic('chevron-down', 12)}</button>
+        <h1><button class="proj-title" data-a="projectOverview" data-id="${p.id}" aria-haspopup="dialog" data-tip="Project overview">${esc(p.name)}${ic('chevron-down', 13)}</button></h1>
+        <div class="proj-quick">
+          <button class="ibtn ibtn-sm" data-a="pop" data-pop="projectLinks" data-id="${p.id}" aria-label="Project links" aria-haspopup="menu" aria-expanded="${linksOpen}" data-tip="Project links">${ic('link', 15)}</button>
+          ${projectHeaderProgress(ts)}
+        </div>
         <span class="sp"></span>
         <div class="row" style="gap:4px">
-          <button class="row" data-a="share" data-id="${p.id}" aria-label="Members" style="gap:0">${avStack(p.members, 5, 'md')}</button>
-          <button class="ibtn ibtn-sm" data-a="share" data-id="${p.id}" data-tip="Add member" aria-label="Add member">${ic('user-plus', 15)}</button>
-          <button class="btn btn-secondary btn-sm hide-m" data-a="share" data-id="${p.id}">${ic('share-2', 13)}Share</button>
+          <button class="ibtn ibtn-sm" data-a="togglePinProj" data-id="${p.id}" data-tip="${p.pinned ? 'Unpin project' : 'Pin project'}" aria-label="${p.pinned ? 'Unpin project' : 'Pin project'}" aria-pressed="${!!p.pinned}" style="${p.pinned ? 'color:var(--accent)' : ''}">${ic('pin', 15)}</button>
+          <button class="ibtn ibtn-sm" data-a="toggleFavProj" data-id="${p.id}" data-tip="${p.fav ? 'Remove from favorites' : 'Add to favorites'}" aria-pressed="${!!p.fav}" aria-label="Favorite" style="${p.fav ? 'color:var(--amber)' : ''}">${ic('star', 15)}</button>
           <button class="ibtn ibtn-sm" data-a="editProject" data-id="${p.id}" data-tip="Project settings" aria-label="Project settings">${ic('settings', 15)}</button>
           <button class="ibtn ibtn-sm" data-a="ctxBtn" data-ctx="project" data-id="${p.id}" aria-label="More">${ic('ellipsis', 15)}</button>
         </div>

@@ -176,7 +176,8 @@ export function crumbs() {
   const u = S.ui,
     r = u.route,
     out = [];
-  const c = (label, act = '', cur = false, icon = '') => `<button class="${cur ? 'cur' : ''}" ${act}>${icon}${esc(label)}</button>`;
+  const c = (label, act = '', cur = false, icon = '') =>
+    cur ? `<span class="cur" aria-current="page">${icon}${esc(label)}</span>` : `<button ${act}>${icon}${esc(label)}</button>`;
   if (r === 'project') {
     const p = proj(u.params.id);
     out.push(c('Projects', 'data-a="go" data-r="projects"'));
@@ -184,7 +185,7 @@ export function crumbs() {
       out.push(
         c(
           p.name,
-          `data-a="go" data-r="project" data-id="${p.id}" data-tab="overview"`,
+          '',
           true,
           `<span class="pico" style="--c:${pColor(p)};width:16px;height:16px;border-radius:4px;display:grid;place-items:center;color:${pColor(p)}">${projectMark(p, 11)}</span>`,
         ),

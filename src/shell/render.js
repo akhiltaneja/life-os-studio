@@ -64,6 +64,7 @@ export function go(route, params = {}, opt = {}) {
   S.ui.mnav = false;
   S.ui.sel.clear();
   S.ui.pop = null;
+  if (S.ui.modals.at(-1)?.type === 'projectOverview') S.ui.modals.pop();
   S.ui.composer = null;
   S.ui.editCell = null;
   if (!opt.keepDrawer && S.ui.drawer && innerWidth < 900) S.ui.drawer = null;

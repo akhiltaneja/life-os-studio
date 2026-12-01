@@ -2,11 +2,12 @@
 import { $$, MOD, ago, esc, fmtDate } from '../core/utils.js';
 import { ic } from '../core/icons.js';
 import { PCOLORS, PICONS } from '../core/constants.js';
-import { D, S, mem, pColor, proj, task, teamsList } from '../core/store.js';
+import { D, S, canSee, mem, pColor, proj, task, teamsList } from '../core/store.js';
 import { FT, av, filePrev, lbl, prPill, stPill } from '../ui/helpers.js';
 import { focusKey, render } from '../shell/render.js';
 import { teamModal } from '../features/teams.js';
 import { PROJECT_CATEGORIES, projectCategory, UNCATEGORIZED } from '../core/project-organization.js';
+import { projOverview } from '../views/project-overview.js';
 
 export function openModal(m) {
   S.ui.modalOpeners = S.ui.modalOpeners || [];
@@ -35,6 +36,10 @@ export function modalHtml(m) {
       return wrap('', taskModal(m, H));
     case 'project':
       return wrap('', projectModal(m, H));
+    case 'projectOverview': {
+      const p = proj(m.id);
+      return canSee(p) ? wrap('project-overview-modal', H(esc(p.name), 'Project overview') + projOverview(p)) : '';
+    }
     case 'share':
       return wrap('', shareModal(m, H));
     case 'invite':

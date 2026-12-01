@@ -297,7 +297,8 @@ svg.logo {
   color: var(--text-2);
 }
 /* No padding or hover fill: the first crumb starts exactly on the content gutter; hover is shown with colour only. */
-.crumbs button {
+.crumbs button,
+.crumbs .cur {
   padding: 3px 0;
   white-space: nowrap;
   display: inline-flex;

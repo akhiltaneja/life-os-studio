@@ -7,8 +7,8 @@ import { av, avStack, empty, pStatus, stIcon } from '../ui/helpers.js';
 import { sortTasks } from '../shell/view-engine.js';
 import { actHtml, miniRow } from '../components/task-list.js';
 
-function projectLinks(p) {
-  const links = (Array.isArray(p.legacy?.references) ? p.legacy.references : []).flatMap(ref => {
+export function projectLinks(p) {
+  return (Array.isArray(p.legacy?.references) ? p.legacy.references : []).flatMap(ref => {
     if (typeof ref?.url !== 'string') return [];
     try {
       const url = new URL(ref.url);
@@ -20,8 +20,13 @@ function projectLinks(p) {
     }
     return [];
   });
-  if (!links.length) return '';
-  return `<section class="panel"><div class="panel-h"><h2>Project links</h2></div><ul class="panel-b" style="display:grid;gap:8px;margin:0;list-style:none">${links.map(link => `<li><a href="${esc(link.href)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;overflow-wrap:anywhere">${esc(link.label)}</a></li>`).join('')}</ul></section>`;
+}
+
+export function projectHeaderProgress(tasks) {
+  const done = tasks.filter(t => t.status === 'done').length;
+  const percent = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
+  const label = tasks.length ? `${done} of ${tasks.length} tasks done` : 'No tasks yet';
+  return `<div class="proj-progress num" role="progressbar" aria-label="Project progress" aria-valuenow="${percent}" aria-valuetext="${label}" data-tip="${label}"><span class="proj-progress-track"><i style="width:${percent}%"></i></span><span>${percent}%</span></div>`;
 }
 
 export function projOverview(p) {
@@ -36,21 +41,20 @@ export function projOverview(p) {
   const acts = D()
     .activity.filter(a => a.project === p.id)
     .slice(0, 6);
-  const daysLeft = diffD(parse(p.due), TODAY);
-  return `<div class="page" style="max-width:1160px;padding-top:22px">
+  const daysLeft = p.due ? diffD(parse(p.due), TODAY) : null;
+  return `<div class="modal-b project-overview-body" data-keep="project-overview">
     <div class="grid2">
       <div class="stack">
-        <section class="panel"><div class="panel-h"><h2>About</h2><div class="acts"><button class="btn btn-sm btn-ghost" data-a="editProject" data-id="${p.id}">${ic('pencil', 13)}Edit</button></div></div><div class="panel-b" style="font-size:14px;line-height:1.6;color:var(--text)">${esc(p.desc)}</div></section>
+        <section class="panel"><div class="panel-h"><h2>About</h2><div class="acts"><button class="btn btn-sm btn-ghost" data-a="editProject" data-id="${p.id}">${ic('pencil', 13)}Edit</button></div></div><div class="panel-b project-about">${p.desc ? esc(p.desc) : '<span class="faint">No description yet</span>'}</div></section>
         <section class="panel"><div class="panel-h"><h2>Progress</h2><div class="acts"><span class="faint" style="font-size:12px">${ts.filter(t => t.status === 'done').length} of ${ts.length} tasks done</span></div></div>
           <div class="panel-b">
-            <div class="row" style="align-items:baseline;gap:10px;margin-bottom:10px"><span style="font-size:30px;font-weight:600;letter-spacing:-.03em" class="num">${pr}%</span><span class="muted">${daysLeft >= 0 ? `${daysLeft} days until ${fmtDate(p.due)}` : `Ended ${fmtDate(p.due)}`}</span>${over.length ? `<span class="badge red">${ic('clock-alert', 11)}${over.length} overdue</span>` : ''}</div>
+            <div class="row" style="align-items:baseline;gap:10px;margin-bottom:10px"><span style="font-size:30px;font-weight:600;letter-spacing:-.03em" class="num">${pr}%</span><span class="muted">${daysLeft === null ? 'No due date' : daysLeft >= 0 ? `${daysLeft} days until ${fmtDate(p.due)}` : `Ended ${fmtDate(p.due)}`}</span>${over.length ? `<span class="badge red">${ic('clock-alert', 11)}${over.length} overdue</span>` : ''}</div>
             <div class="stackbar" style="height:8px;margin-bottom:12px">${cnt.map(c => `<i style="width:${(c.n / Math.max(ts.length, 1)) * 100}%;background:var(--st-${c.s.id})" title="${c.s.name}: ${c.n}"></i>`).join('')}</div>
             <div class="row" style="flex-wrap:wrap;gap:14px;font-size:12.5px">${cnt.map(c => `<button class="row" style="gap:5px" data-a="goFilteredList" data-id="${p.id}" data-st="${c.s.id}">${stIcon(c.s.id, 12)}<span class="muted">${c.s.name}</span><b class="num" style="font-weight:600">${c.n}</b></button>`).join('')}</div>
           </div></section>
         <section class="panel"><div class="panel-h"><h2>Coming up</h2><div class="acts"><button class="btn btn-sm btn-ghost" data-a="go" data-r="project" data-id="${p.id}" data-tab="list">View list</button></div></div>${soon.map(t => miniRow(t, { noProj: true })).join('') || empty('circle-check', 'Nothing scheduled', 'Tasks with due dates will show up here.', '', 'sm')}</section>
       </div>
       <div class="stack">
-        ${projectLinks(p)}
         <section class="panel"><div class="panel-h"><h2>Details</h2></div><div class="panel-b"><dl class="kv">
           <dt>${ic('circle-dot', 14)}Status</dt><dd><button class="pillbtn" data-a="pop" data-pop="pstatus" data-id="${p.id}">${pStatus(p.status)}</button></dd>
           <dt>${ic('user', 14)}Lead</dt><dd><span class="pillbtn">${av(p.lead, 'sm', false)}${esc(mem(p.lead)?.name)}</span></dd>

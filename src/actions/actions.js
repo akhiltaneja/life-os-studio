@@ -1247,6 +1247,10 @@ A.editProject = el => {
   S.ui.errors = {};
   openModal({ type: 'project', edit: p.id });
 };
+A.projectOverview = el => {
+  const p = proj(el.dataset.id);
+  if (canSee(p)) openModal({ type: 'projectOverview', id: p.id });
+};
 IN.pform = el => {
   S.ui.pform[el.dataset.f] = el.value;
   if (el.dataset.f === 'name' && S.ui.errors.pname && el.value.trim()) {
@@ -1358,7 +1362,7 @@ A.submitProject = () => {
   )
     return;
   S.ui.modals.pop();
-  go('project', { id: p.id, tab: f.tmpl === 'blank' ? 'overview' : S.prefs.defaultTab || 'board' });
+  go('project', { id: p.id, tab: S.prefs.defaultTab || 'board' });
   toast(`Created ${p.name}${tasksOf(p.id).length ? ` with ${tasksOf(p.id).length} starter tasks` : ''}`);
 };
 A.dupProject = el => {
@@ -1715,7 +1719,7 @@ A.openNotif = el => {
   n.read = true;
   save();
   if (n.task) A.openTask({ dataset: { id: n.task } });
-  else if (n.project) go('project', { id: n.project, tab: 'overview' });
+  else if (n.project) go('project', { id: n.project, tab: S.prefs.defaultTab || 'board' });
 };
 
 /* search & palette */

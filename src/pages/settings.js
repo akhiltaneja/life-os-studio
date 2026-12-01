@@ -229,10 +229,9 @@ export function settingsBody(sec, title) {
               ['board', 'Board'],
               ['list', 'List'],
               ['table', 'Table'],
-              ['overview', 'Overview'],
               ['timeline', 'Timeline'],
             ],
-            P.defaultTab || 'board',
+            !P.defaultTab || P.defaultTab === 'overview' ? 'board' : P.defaultTab,
           ),
         ) +
         srow('Show completed tasks on boards', '', tog('showDoneBoard', P.showDoneBoard !== false)) +
