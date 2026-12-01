@@ -134,13 +134,142 @@ body:has(.studio-landing) {
   color: var(--ink-soft);
   font-size: 12px;
 }
-#studio-dialog:has(input[type='password']) {
-  width: min(430px, calc(100vw - 32px));
-  padding: 26px;
-  border-radius: 16px;
+#studio-dialog.studio-login {
+  position: fixed;
+  inset: 0;
+  width: min(496px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: clamp(32px, 6vh, 54px) clamp(22px, 5vw, 66px) 37px;
+  border-radius: 14px;
+  color: #141414;
+  background: #fff;
+  border-color: #e9e9e8;
+  box-shadow:
+    0 0 0 1px #00000008,
+    0 14px 34px #00000025;
+  color-scheme: light;
 }
-#studio-dialog form footer .btn {
-  min-height: 36px;
+#studio-dialog.studio-login::backdrop {
+  background: rgb(27 31 37 / 34%);
+  backdrop-filter: blur(6px);
+}
+.studio-login-mark {
+  display: grid;
+  place-items: center;
+  border: 1.5px solid currentColor;
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  margin: 0 auto 28px;
+}
+#studio-dialog.studio-login h2 {
+  font-size: clamp(21px, 4vw, 26px);
+  font-weight: 650;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+  text-align: center;
+  margin: 0;
+}
+#studio-dialog .studio-login-sub {
+  text-align: center;
+  color: #6a6966;
+  font-size: clamp(16px, 3.5vw, 20px);
+  font-weight: 570;
+  margin: 3px 0 26px;
+}
+#studio-dialog.studio-login label {
+  margin: 0 0 11px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #666562;
+  gap: 6px;
+}
+#studio-dialog.studio-login input {
+  min-width: 0;
+  min-height: 43px;
+  padding: 9px 12px;
+  font-size: 16px;
+  border: 1px solid #d9d8d5;
+  border-radius: 8px;
+  color: #181818;
+  background: #fff;
+}
+#studio-dialog.studio-login input:focus {
+  outline: 2px solid #3879d6;
+  outline-offset: -1px;
+}
+#studio-dialog.studio-login input[readonly] {
+  background: #f7f7f6;
+}
+#studio-dialog .studio-login-tip {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #f1f0ef;
+  color: #383837;
+  line-height: 1.45;
+}
+#studio-dialog .studio-login-error {
+  color: #a32026;
+  margin: 0 0 10px;
+}
+#studio-dialog .studio-login-error:empty {
+  display: none;
+}
+.studio-login-submit {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  color: #fff;
+  background: #326fca;
+  border: 1px solid #2e67ba;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.studio-login-submit:hover {
+  background: #275faa;
+}
+.studio-login-submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.studio-login-close {
+  position: absolute;
+  right: 13px;
+  top: 13px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  color: #666562;
+  cursor: pointer;
+}
+.studio-login-close:hover {
+  background: #f1f0ef;
+}
+.studio-login-back {
+  display: block;
+  margin: 13px auto 0;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.studio-login-bottom {
+  text-align: center;
+  border-top: 1px solid #e9e9e8;
+  padding-top: 19px;
+  margin-top: 24px;
+  color: #666562;
+  font-size: 12px;
+}
+.studio-login-bottom span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 #studio-dialog [hidden] {
   display: none;

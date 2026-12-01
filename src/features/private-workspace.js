@@ -1,6 +1,7 @@
 import { A } from '../actions/actions.js';
 import { DEFAULT_PREFS, S, normalizeProfile, usePrivateStorage } from '../core/store.js';
 import { seed } from '../data/seed.js';
+import { ic } from '../core/icons.js';
 import { toast } from '../ui/toast.js';
 
 let active = false,
@@ -68,10 +69,11 @@ window.addEventListener('beforeunload', event => {
   }
 });
 
-function openDialog(title, body) {
+function openDialog(title, body, className = '') {
   document.querySelector('#studio-dialog')?.remove();
   const dialog = document.createElement('dialog');
   dialog.id = 'studio-dialog';
+  dialog.className = className;
   dialog.setAttribute('aria-labelledby', 'studio-title');
   dialog.innerHTML = '<h2 id="studio-title"></h2>' + body;
   dialog.querySelector('h2').textContent = title;
@@ -84,29 +86,75 @@ function openDialog(title, body) {
 export function signIn() {
   const dialog = openDialog(
     'Log in to Life OS',
-    '<p>Use your Studio account to open your projects and tasks.</p><form><label>Email<input type="email" name="email" autocomplete="username" placeholder="you@example.com" maxlength="320" required autofocus></label><label>Password<input type="password" name="password" autocomplete="current-password" maxlength="512" required></label><p role="alert"></p><footer><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary">Log in</button></footer></form>',
+    `<button class="studio-login-close" type="button" data-close aria-label="Close login">${ic('x', 18)}</button>
+      <p class="studio-login-sub" id="studio-login-sub">Continue with your email.</p>
+      <form>
+        <label>Email<input type="email" name="email" autocomplete="username" inputmode="email" placeholder="you@example.com" maxlength="320" required autofocus></label>
+        <label data-password hidden>Password<input type="password" name="password" autocomplete="current-password" placeholder="Your Studio password" maxlength="512" disabled></label>
+        <p class="studio-login-tip"><strong>Use the email linked to your workspace.</strong> Your projects and tasks will open after you sign in.</p>
+        <p class="studio-login-error" role="alert"></p>
+        <button class="studio-login-submit" type="submit">Continue</button>
+        <button class="studio-login-back" type="button" data-back hidden>Change email</button>
+      </form>
+      <div class="studio-login-bottom"><span>${ic('lock', 14)} Your workspace is private to your account.</span></div>`,
+    'studio-login',
   );
+  const mark = document.createElement('div');
+  mark.className = 'studio-login-mark';
+  mark.setAttribute('aria-hidden', 'true');
+  mark.innerHTML = ic('layers', 23);
+  dialog.querySelector('h2').before(mark);
+  dialog.setAttribute('aria-describedby', 'studio-login-sub');
   const form = dialog.querySelector('form');
+  const email = form.elements.namedItem('email');
+  const password = form.elements.namedItem('password');
+  const passwordRow = form.querySelector('[data-password]');
+  const button = form.querySelector('.studio-login-submit');
+  const back = form.querySelector('[data-back]');
+  const cancel = dialog.querySelector('[data-close]');
+  const alert = form.querySelector('[role=alert]');
+  const subtitle = dialog.querySelector('#studio-login-sub');
+  function showStep(requirePassword) {
+    email.readOnly = requirePassword;
+    password.disabled = !requirePassword;
+    password.required = requirePassword;
+    passwordRow.hidden = !requirePassword;
+    back.hidden = !requirePassword;
+    form.querySelector('.studio-login-tip').hidden = requirePassword;
+    subtitle.textContent = requirePassword ? 'Enter your Studio password.' : 'Continue with your email.';
+    button.textContent = requirePassword ? 'Log in' : 'Continue';
+    alert.textContent = '';
+    if (!requirePassword) password.value = '';
+    (requirePassword ? password : email).focus();
+  }
+  back.onclick = () => showStep(false);
+  email.focus();
   dialog.addEventListener('cancel', e => {
     if (form.getAttribute('aria-busy') === 'true') e.preventDefault();
   });
   form.onsubmit = async e => {
     e.preventDefault();
-    const button = form.querySelector('.btn-primary');
-    const cancel = form.querySelector('[data-close]');
+    if (password.disabled) return showStep(true);
+    if (form.getAttribute('aria-busy') === 'true') return;
+    alert.textContent = '';
     button.disabled = true;
     cancel.disabled = true;
+    back.disabled = true;
     form.setAttribute('aria-busy', 'true');
+    button.textContent = 'Logging in…';
     try {
       await api('POST', Object.fromEntries(new FormData(form)));
       form.reset();
       if (location.hash === '#login') history.replaceState(null, '', location.pathname + location.search);
       location.reload();
     } catch (err) {
-      form.querySelector('[role=alert]').textContent = err.message;
+      alert.textContent = err.message;
       button.disabled = false;
       cancel.disabled = false;
+      back.disabled = false;
+      button.textContent = 'Log in';
       form.removeAttribute('aria-busy');
+      password.focus();
     }
   };
 }
