@@ -1,5 +1,5 @@
 /* ---------- small render helpers ---------- */
-import { TODAY, diffD, esc, parse, relDate } from '../core/utils.js';
+import { TODAY, diffD, esc, parse, relDate, taskHistoryDate } from '../core/utils.js';
 import { ic } from '../core/icons.js';
 import { LB, PR, PSTAT, ST } from '../core/constants.js';
 import { D, mem, pColor } from '../core/store.js';
@@ -54,6 +54,10 @@ export function projectMark(p, s = 15) {
 }
 export const pIcon = (p, cls = '', s = 15) => `<span class="picon ${cls}" style="--c:${pColor(p)}">${projectMark(p, s)}</span>`;
 export const pStatus = s => `<span class="pstatus" style="--c:${PSTAT[s].c}"><i></i>${PSTAT[s].name}</span>`;
+export function taskHistoryLabel(t) {
+  const date = taskHistoryDate(t);
+  return date ? `<span class="muted" style="flex-shrink:0;font-size:11px;white-space:nowrap">${date.label} · ${date.text}</span>` : '';
+}
 export function dueHtml(t, withIcon = true) {
   if (!t.due) return '';
   const n = diffD(parse(t.due), TODAY);

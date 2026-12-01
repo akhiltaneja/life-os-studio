@@ -64,6 +64,14 @@ export function relDate(s) {
   if (n > 1 && n < 7) return WD[parse(s).getDay()];
   return fmtDate(s);
 }
+export function taskHistoryDate(t) {
+  if (t.status !== 'done') return null;
+  const validDay = day => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day);
+  if (Number.isFinite(t.completedAt) && t.completedAt > 0) return { label: 'Completed', text: fmtDate(new Date(t.completedAt), true) };
+  if (validDay(t.completedOn)) return { label: 'Completed', text: fmtDate(t.completedOn, true) };
+  if (validDay(t.recordedOn)) return { label: 'Recorded', text: fmtDate(t.recordedOn, true) };
+  return null;
+}
 export function ago(ts) {
   const m = Math.round((Date.now() - ts) / 6e4);
   if (m < 1) return 'just now';
