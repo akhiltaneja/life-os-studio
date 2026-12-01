@@ -1,7 +1,7 @@
 /* ---------------- CONTEXT MENUS ---------------- */
 import { ic } from '../core/icons.js';
 import { ST } from '../core/constants.js';
-import { D, mem, proj, task, visibleProjects } from '../core/store.js';
+import { D, mem, proj, sidebarProjectSiblings, task } from '../core/store.js';
 
 export function ctxMenu(p) {
   const I = (act, icon, label, extra = '', r = '') =>
@@ -31,6 +31,8 @@ export function ctxMenu(p) {
   if (p.ctx === 'project') {
     const pr = proj(p.id);
     if (!pr) return '';
+    const siblings = sidebarProjectSiblings(pr.id);
+    const index = siblings.indexOf(pr);
     return (
       I('openProject', 'arrow-up-right', 'Open') +
       I('toggleFavProj', 'star', pr.fav ? 'Remove from favorites' : 'Add to favorites') +
@@ -39,9 +41,9 @@ export function ctxMenu(p) {
       I('share', 'share-2', 'Share') +
       I('copyLink', 'link', 'Copy link') +
       I('dupProject', 'copy', 'Duplicate') +
-      sep +
-      (visibleProjects().indexOf(pr) > 0 ? I('projUp', 'arrow-up', 'Move up in sidebar') : '') +
-      (visibleProjects().indexOf(pr) < visibleProjects().length - 1 ? I('projDown', 'arrow-down', 'Move down in sidebar') : '') +
+      (siblings.length > 1 ? sep : '') +
+      (index > 0 ? I('projUp', 'arrow-up', 'Move up in sidebar') : '') +
+      (index !== -1 && index < siblings.length - 1 ? I('projDown', 'arrow-down', 'Move down in sidebar') : '') +
       sep +
       I('archiveProject', 'archive', pr.status === 'complete' ? 'Archive' : 'Archive project') +
       I('delProject', 'trash-2', 'Delete project', 'danger')

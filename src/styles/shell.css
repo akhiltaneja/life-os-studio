@@ -107,6 +107,28 @@ svg.logo {
 .sgroup-h .ibtn:focus-visible {
   opacity: 1;
 }
+.side-project-group {
+  margin: 3px 0 6px;
+}
+.side-project-category {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 23px;
+  padding: 0 8px;
+  font-size: var(--fs-xs);
+  font-weight: 550;
+  color: var(--text-3);
+}
+.side-project-group .sproj > .sitem {
+  padding-inline-start: 14px;
+}
+.collapsed .side-project-category {
+  display: none;
+}
+.collapsed .side-project-group .sproj > .sitem {
+  padding-inline-start: 0;
+}
 .sitem {
   display: flex;
   align-items: center;

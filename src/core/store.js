@@ -1,6 +1,7 @@
 /* ---------- store ---------- */
 import { TODAY, diffD, iso, parse, uid } from './utils.js';
 import { PCOLORS, TEAMS_SEED } from './constants.js';
+import { groupedProjects } from './project-organization.js';
 import { seed } from '../data/seed.js';
 import { cleanSampleProjects } from '../data/clean-sample-projects.js';
 
@@ -141,6 +142,8 @@ export const visibleProjects = () =>
     .projOrder.map(proj)
     .filter(Boolean)
     .filter(p => !p.archived);
+export const sidebarProjectGroups = () => groupedProjects(visibleProjects());
+export const sidebarProjectSiblings = id => sidebarProjectGroups().find(g => g.projects.some(p => p.id === id))?.projects || [];
 export const canSee = p => !!p && (!p.private || p.members.includes(D().me));
 export const tasksOf = pid => D().tasks.filter(t => t.project === pid && !t.archived);
 export const allTasks = () => D().tasks.filter(t => !t.archived && canSee(proj(t.project)));

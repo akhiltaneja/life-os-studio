@@ -1,7 +1,7 @@
 /* ---------- drag & drop ---------- */
 import { $, $$, addD, diffD, fmtDate, iso, parse } from '../core/utils.js';
 import { PR, ST } from '../core/constants.js';
-import { D, S, proj, save, task } from '../core/store.js';
+import { D, S, proj, save, sidebarProjectSiblings, task } from '../core/store.js';
 import { mutate, toast } from '../ui/toast.js';
 import { fxSet, render } from '../shell/render.js';
 import { viewOf } from '../shell/view-engine.js';
@@ -27,7 +27,7 @@ document.addEventListener('dragstart', e => {
       ? { type: 'row', id: row.dataset.dragRow }
       : cal
         ? { type: 'cal', id: cal.dataset.dragCal }
-        : { type: 'proj', id: sp.dataset.dragProj };
+        : { type: 'proj', id: sp.dataset.dragProj, siblings: new Set(sidebarProjectSiblings(sp.dataset.dragProj).map(p => p.id)) };
   e.dataTransfer.effectAllowed = 'move';
   try {
     e.dataTransfer.setData('text/plain', DRAG.id);
@@ -103,9 +103,10 @@ document.addEventListener('dragover', e => {
     DRAG.day = day.dataset.dropDay;
   } else if (DRAG.type === 'proj') {
     const it = e.target.closest('[data-proj-drop]');
-    if (!it) return;
-    e.preventDefault();
     $$('.drop-before').forEach(x => x.classList.remove('drop-before'));
+    DRAG.before = null;
+    if (!it || it.dataset.projDrop === DRAG.id || !DRAG.siblings.has(it.dataset.projDrop)) return;
+    e.preventDefault();
     it.querySelector('.sitem')?.classList.add('drop-before');
     DRAG.before = it.dataset.projDrop;
   }
@@ -188,7 +189,7 @@ document.addEventListener('drop', e => {
     fxSet({ moved: t.id });
     updateTask(t.id, { due: d.day, ...(len != null ? { start: iso(addD(parse(d.day), -len)) } : {}) });
     toast(`Rescheduled “${t.title}” to ${fmtDate(d.day)}`, { ms: 2200 });
-  } else if (d.type === 'proj' && d.before && d.before !== d.id) {
+  } else if (d.type === 'proj' && d.before && e.target.closest('[data-proj-drop]')?.dataset.projDrop === d.before) {
     const o = D().projOrder.filter(x => x !== d.id);
     o.splice(o.indexOf(d.before), 0, d.id);
     D().projOrder = o;

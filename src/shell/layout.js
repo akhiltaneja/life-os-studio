@@ -2,7 +2,7 @@
 import { MOD, TODAY, diffD, esc, parse } from '../core/utils.js';
 import { ic, wsLogo } from '../core/icons.js';
 import { PSTAT } from '../core/constants.js';
-import { D, S, allTasks, mem, pColor, proj, team, teamsList, visibleProjects } from '../core/store.js';
+import { D, S, allTasks, mem, pColor, proj, sidebarProjectGroups, team, teamsList } from '../core/store.js';
 import { av, projectMark } from '../ui/helpers.js';
 import { ROUTE_NAMES } from './render.js';
 import { skeleton } from './skeletons.js';
@@ -81,9 +81,6 @@ export function renderSidebar() {
   const unreadInbox = d.notifs.filter(n => !n.read && n.type !== 'update').length;
   const unreadAll = d.notifs.filter(n => !n.read).length;
   const myOpen = allTasks().filter(t => t.assignee === d.me && t.status !== 'done' && t.due && diffD(parse(t.due), TODAY) <= 0).length;
-  const projs = visibleProjects()
-    .filter(p => p.status !== 'complete' || p.pinned)
-    .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
   const inProj = u.route === 'project' ? u.params.id : null;
   return `<nav class="side" aria-label="Main">
     <div class="side-top">
@@ -115,35 +112,13 @@ export function renderSidebar() {
       </div>
       <div class="sgroup" id="side-projects">
         <div class="sgroup-h"><span>Projects</span><span class="sp"></span><button class="ibtn ibtn-xs" data-a="newProject" data-tip="New project  P" aria-label="New project">${ic('plus', 14)}</button></div>
-        ${projs
-          .map(p => {
-            const open = !!u.expanded[p.id];
-            const on = inProj === p.id;
-            return `<div class="sproj" data-proj-drop="${p.id}">
-            <div class="sitem ${on ? 'on' : ''}" draggable="true" data-drag-proj="${p.id}" data-a="go" data-r="project" data-id="${p.id}" data-ctx="project" role="link" tabindex="0" ${u.collapsed ? `data-tip="${esc(p.name)}" data-tip-pos="right"` : ''}>
-              <span class="pico" style="--c:${pColor(p)}" data-a="toggleExpand" data-id="${p.id}" aria-label="Toggle sub-pages">${projectMark(p, 12)}</span>
-              <span class="trunc">${esc(p.name)}</span>
-              ${p.pinned ? `<span class="faint" title="Pinned">${ic('pin', 11)}</span>` : ''}
-              ${p.fav ? `<span class="fav">${ic('star', 11)}</span>` : ''}
-              ${p.private ? `<span class="faint" style="margin-left:4px">${ic('lock', 11)}</span>` : ''}
-              <span class="sdot" style="background:${PSTAT[p.status].c}" title="${PSTAT[p.status].name}"></span>
-              <span class="hov"><span class="ibtn ibtn-xs" data-a="ctxBtn" data-ctx="project" data-id="${p.id}" aria-label="Project options">${ic('ellipsis', 14)}</span><span class="ibtn ibtn-xs" data-a="toggleExpand" data-id="${p.id}" aria-label="Expand">${ic('chevron-right', 13, 'chev ' + (open ? 'open' : ''))}</span></span>
-            </div>
-            <div class="sub ${open && !u.collapsed ? 'open' : ''}">
-              ${[
-                ['board', 'Board', 'square-kanban'],
-                ['list', 'List', 'list'],
-                ['timeline', 'Timeline', 'chart-gantt'],
-                ['files', 'Files', 'paperclip'],
-              ]
-                .map(
-                  ([tab, n, i]) =>
-                    `<button class="sitem ${on && u.params.tab === tab ? 'on' : ''}" data-a="go" data-r="project" data-id="${p.id}" data-tab="${tab}">${ic(i, 14)}<span>${n}</span></button>`,
-                )
-                .join('')}
-            </div>
-          </div>`;
-          })
+        ${sidebarProjectGroups()
+          .map(
+            ({ title, projects, pinned }) => `<div class="side-project-group" role="group" aria-label="${esc(title)}">
+            <div class="side-project-category" aria-hidden="true">${pinned ? ic('pin', 11) : ''}<span class="trunc" title="${esc(title)}">${esc(title)}</span></div>
+            ${projects.map(p => sidebarProject(p, u, inProj)).join('')}
+          </div>`,
+          )
           .join('')}
         ${sItem('archive', 'Archive', 'archive', { ct: D().tasks.filter(t => t.archived).length + D().projects.filter(p => p.archived).length || '' })}
       </div>
@@ -170,6 +145,35 @@ export function renderSidebar() {
       <button class="sitem" data-a="pop" data-pop="user" style="height:36px" ${u.collapsed ? 'data-tip="Profile" data-tip-pos="right"' : ''}>${av(d.me, 'presence', false)}<span class="trunc" style="color:var(--text);font-weight:500">${esc(S.prefs.name)}</span><span class="ct">${ic('chevrons-up-down', 13)}</span></button>
     </div>
   </nav>`;
+}
+
+function sidebarProject(p, u, inProj) {
+  const open = !!u.expanded[p.id];
+  const on = inProj === p.id;
+  return `<div class="sproj" data-proj-drop="${p.id}">
+            <div class="sitem ${on ? 'on' : ''}" draggable="true" data-drag-proj="${p.id}" data-a="go" data-r="project" data-id="${p.id}" data-ctx="project" role="link" tabindex="0" aria-label="${esc(p.name)}" ${on ? 'aria-current="page"' : ''} ${u.collapsed ? `data-tip="${esc(p.name)}" data-tip-pos="right"` : ''}>
+              <span class="pico" style="--c:${pColor(p)}" data-a="toggleExpand" data-id="${p.id}" aria-label="Toggle sub-pages">${projectMark(p, 12)}</span>
+              <span class="trunc">${esc(p.name)}</span>
+              ${p.pinned ? `<span class="faint" title="Pinned">${ic('pin', 11)}</span>` : ''}
+              ${p.fav ? `<span class="fav">${ic('star', 11)}</span>` : ''}
+              ${p.private ? `<span class="faint" style="margin-left:4px">${ic('lock', 11)}</span>` : ''}
+              <span class="sdot" style="background:${PSTAT[p.status].c}" title="${PSTAT[p.status].name}"></span>
+              <span class="hov"><span class="ibtn ibtn-xs" data-a="ctxBtn" data-ctx="project" data-id="${p.id}" aria-label="Project options">${ic('ellipsis', 14)}</span><span class="ibtn ibtn-xs" data-a="toggleExpand" data-id="${p.id}" aria-label="Expand">${ic('chevron-right', 13, 'chev ' + (open ? 'open' : ''))}</span></span>
+            </div>
+            <div class="sub ${open && !u.collapsed ? 'open' : ''}">
+              ${[
+                ['board', 'Board', 'square-kanban'],
+                ['list', 'List', 'list'],
+                ['timeline', 'Timeline', 'chart-gantt'],
+                ['files', 'Files', 'paperclip'],
+              ]
+                .map(
+                  ([tab, n, i]) =>
+                    `<button class="sitem ${on && u.params.tab === tab ? 'on' : ''}" data-a="go" data-r="project" data-id="${p.id}" data-tab="${tab}">${ic(i, 14)}<span>${n}</span></button>`,
+                )
+                .join('')}
+            </div>
+          </div>`;
 }
 
 export function crumbs() {

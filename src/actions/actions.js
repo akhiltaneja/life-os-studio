@@ -5,7 +5,23 @@ import { $, $$, TODAY, addD, dOff, esc, fmtDate, iso, parse, uid } from '../core
 import { PR, PSTAT, ST } from '../core/constants.js';
 import { seed } from '../data/seed.js';
 import { normalizeCategory, projectCategory, UNCATEGORIZED } from '../core/project-organization.js';
-import { D, DEFAULT_PREFS, S, allTasks, canSee, commentsOf, logAct, me, mem, proj, save, task, tasksOf, visibleProjects } from '../core/store.js';
+import {
+  D,
+  DEFAULT_PREFS,
+  S,
+  allTasks,
+  canSee,
+  commentsOf,
+  logAct,
+  me,
+  mem,
+  proj,
+  save,
+  sidebarProjectSiblings,
+  task,
+  tasksOf,
+  visibleProjects,
+} from '../core/store.js';
 import { fileType, fsize } from '../ui/helpers.js';
 import { effectiveDark } from '../core/theme.js';
 import { mutate, toast } from '../ui/toast.js';
@@ -406,10 +422,10 @@ A.skipToContent = () => {
 A.projUp = el => A._projMove(el, -1);
 A.projDown = el => A._projMove(el, 1);
 A._projMove = (el, d) => {
-  const vis = visibleProjects().map(p => p.id);
+  const vis = sidebarProjectSiblings(el.dataset.id).map(p => p.id);
   const i = vis.indexOf(el.dataset.id);
   const j = i + d;
-  if (j < 0 || j >= vis.length) return;
+  if (i < 0 || j < 0 || j >= vis.length) return;
   const o = D().projOrder;
   const a = o.indexOf(vis[i]),
     b = o.indexOf(vis[j]);
