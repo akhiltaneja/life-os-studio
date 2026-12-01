@@ -4,6 +4,7 @@
 import { $, $$, TODAY, addD, dOff, esc, fmtDate, iso, parse, uid } from '../core/utils.js';
 import { PR, PSTAT, ST } from '../core/constants.js';
 import { seed } from '../data/seed.js';
+import { normalizeCategory, projectCategory, UNCATEGORIZED } from '../core/project-organization.js';
 import { D, DEFAULT_PREFS, S, allTasks, canSee, commentsOf, logAct, me, mem, proj, save, task, tasksOf, visibleProjects } from '../core/store.js';
 import { fileType, fsize } from '../ui/helpers.js';
 import { effectiveDark } from '../core/theme.js';
@@ -1225,10 +1226,24 @@ A.newProject = () => {
   S.ui.pop = null;
   openModal({ type: 'project' });
 };
+A.togglePinProj = el => {
+  const project = proj(el.dataset.id);
+  if (!project || !canSee(project) || project.archived) return;
+  S.ui.pop = null;
+  mutate(() => {
+    project.pinned = !project.pinned;
+  });
+};
+IN.projGrouping = el => {
+  S.ui.projGrouping = el.value === 'flat' ? 'flat' : 'category';
+  render();
+};
 A.editProject = el => {
   const p = proj(el.dataset.id);
   S.ui.pop = null;
   S.ui.pform = { name: p.name, desc: p.desc, icon: p.icon, color: p.color, team: p.team, lead: p.lead, due: p.due, tmpl: 'blank' };
+  const category = projectCategory(p);
+  S.ui.pform.category = category === UNCATEGORIZED ? '' : category;
   S.ui.errors = {};
   openModal({ type: 'project', edit: p.id });
 };
@@ -1277,6 +1292,7 @@ export function createProject(f, tmplId) {
     due: f.due || dOff(30),
     start: dOff(0),
     fav: false,
+    category: normalizeCategory(f.category),
     members: [...new Set([D().me, f.lead])],
     desc: f.desc || 'No description yet.',
     milestones: [],
@@ -1304,6 +1320,7 @@ A.submitProject = () => {
   const f = S.ui.pform;
   f.name = ($('#p-name')?.value || '').trim();
   f.desc = $('#p-desc')?.value || '';
+  f.category = normalizeCategory($('#p-category')?.value);
   if (!f.name) {
     S.ui.errors.pname = 'Give the project a name';
     render();
@@ -1317,6 +1334,7 @@ A.submitProject = () => {
         Object.assign(p, {
           name: f.name,
           desc: f.desc,
+          category: f.category,
           icon: f.icon,
           color: f.color,
           team: f.team,
@@ -1348,7 +1366,8 @@ A.dupProject = el => {
   S.ui.pop = null;
   let n;
   mutate(() => {
-    n = createProject({ ...p, name: p.name + ' copy' }, 'blank');
+    const category = projectCategory(p);
+    n = createProject({ ...p, category: category === UNCATEGORIZED ? '' : category, name: p.name + ' copy' }, 'blank');
     tasksOf(p.id).forEach(t => createTask({ ...JSON.parse(JSON.stringify(t)), id: uid('t'), key: undefined, project: n.id, status: 'todo' }));
   });
   toast(`Duplicated ${p.name}`, { action: 'Open', onAction: () => go('project', { id: n.id }) });

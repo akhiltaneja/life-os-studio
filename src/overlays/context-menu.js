@@ -34,6 +34,7 @@ export function ctxMenu(p) {
     return (
       I('openProject', 'arrow-up-right', 'Open') +
       I('toggleFavProj', 'star', pr.fav ? 'Remove from favorites' : 'Add to favorites') +
+      I('togglePinProj', 'pin', pr.pinned ? 'Unpin project' : 'Pin project') +
       I('editProject', 'pencil', 'Rename & edit') +
       I('share', 'share-2', 'Share') +
       I('copyLink', 'link', 'Copy link') +

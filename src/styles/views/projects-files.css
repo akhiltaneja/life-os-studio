@@ -6,6 +6,33 @@
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
   gap: 12px;
 }
+.project-group + .project-group {
+  margin-top: 26px;
+}
+.project-group > h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 9px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.project-group > h2 > span,
+.project-category {
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.project-category {
+  overflow-wrap: anywhere;
+}
+.project-pin[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
 .pcard {
   border: 1px solid var(--border);
   border-radius: var(--r-lg);

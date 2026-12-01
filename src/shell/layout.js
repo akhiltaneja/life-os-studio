@@ -81,7 +81,9 @@ export function renderSidebar() {
   const unreadInbox = d.notifs.filter(n => !n.read && n.type !== 'update').length;
   const unreadAll = d.notifs.filter(n => !n.read).length;
   const myOpen = allTasks().filter(t => t.assignee === d.me && t.status !== 'done' && t.due && diffD(parse(t.due), TODAY) <= 0).length;
-  const projs = visibleProjects().filter(p => p.status !== 'complete');
+  const projs = visibleProjects()
+    .filter(p => p.status !== 'complete' || p.pinned)
+    .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
   const inProj = u.route === 'project' ? u.params.id : null;
   return `<nav class="side" aria-label="Main">
     <div class="side-top">
@@ -121,6 +123,7 @@ export function renderSidebar() {
             <div class="sitem ${on ? 'on' : ''}" draggable="true" data-drag-proj="${p.id}" data-a="go" data-r="project" data-id="${p.id}" data-ctx="project" role="link" tabindex="0" ${u.collapsed ? `data-tip="${esc(p.name)}" data-tip-pos="right"` : ''}>
               <span class="pico" style="--c:${pColor(p)}" data-a="toggleExpand" data-id="${p.id}" aria-label="Toggle sub-pages">${projectMark(p, 12)}</span>
               <span class="trunc">${esc(p.name)}</span>
+              ${p.pinned ? `<span class="faint" title="Pinned">${ic('pin', 11)}</span>` : ''}
               ${p.fav ? `<span class="fav">${ic('star', 11)}</span>` : ''}
               ${p.private ? `<span class="faint" style="margin-left:4px">${ic('lock', 11)}</span>` : ''}
               <span class="sdot" style="background:${PSTAT[p.status].c}" title="${PSTAT[p.status].name}"></span>
