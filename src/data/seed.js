@@ -1,7 +1,16 @@
 /* ---------- seed data ---------- */
-import { dOff, minsAgo, uid } from '../core/utils.js';
+import { addD, iso, uid } from '../core/utils.js';
 
 export function seed() {
+  const data = legacySeed();
+  for (const key of ['projects', 'tasks', 'projOrder', 'comments', 'files', 'activity', 'notifs', 'events', 'savedViews', 'recentSearches']) data[key] = [];
+  return data;
+}
+
+// Only used as the reference for recognising untouched projects in old browser saves.
+export function legacySeed(now = Date.now()) {
+  const dOff = days => iso(addD(new Date(now), days));
+  const minsAgo = minutes => now - minutes * 60000;
   const members = [
     {
       id: 'm1',

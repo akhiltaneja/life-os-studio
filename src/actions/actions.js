@@ -549,10 +549,15 @@ A.newTask = el => {
     projectFromKey(S.ui.composer?.ctx) ||
     (S.ui.drawer && task(S.ui.drawer)?.project) ||
     visibleProjects().find(p => canSee(p) && p.status !== 'complete')?.id;
+  const destination = canSee(proj(pid)) ? pid : visibleProjects().find(canSee)?.id;
+  if (!destination) {
+    toast('Create a project before adding your first task.', { kind: 'info' });
+    return A.newProject();
+  }
   S.ui.form = {
     title: '',
     desc: '',
-    project: canSee(proj(pid)) ? pid : 'p1',
+    project: destination,
     status: 'todo',
     assignee: d.assignee || D().me,
     priority: 'medium',
@@ -687,7 +692,11 @@ A.commitComposer = () => {
     return;
   }
   const f = { title: v, ...c.gb };
-  f.project = f.project || projectFromKey(c.ctx) || curProjectId() || 'p1';
+  f.project = f.project || projectFromKey(c.ctx) || curProjectId() || visibleProjects().find(canSee)?.id;
+  if (!canSee(proj(f.project))) {
+    toast('Create a project before adding a task.', { kind: 'info' });
+    return;
+  }
   if (c.ctx === 'mytasks') f.assignee = D().me;
   mutate(() => createTask(f));
   setTimeout(() => $('#composer-in')?.focus(), 0);
@@ -1791,7 +1800,7 @@ A.resetDemo = () => {
   S.ui.pop = null;
   confirmDlg({
     title: 'Reset demo data?',
-    body: 'All projects, tasks, and settings in this browser go back to the original sample workspace.',
+    body: 'All projects, tasks, and settings in this browser will be reset to an empty project list.',
     ok: 'Reset data',
     danger: true,
     icon: 'rotate-ccw',

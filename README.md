@@ -1,6 +1,6 @@
 # Life OS Studio
 
-Personal fork of [Gr8r Studio](https://github.com/gr8rstudio/gr8r-studio). The public demo preserves the upstream sample workspace, Geist typography, navigation and task views. Finance and Coffee link to the existing Life OS tools; neither dataset is copied into this repository.
+Personal fork of [Gr8r Studio](https://github.com/gr8rstudio/gr8r-studio). The public browser workspace starts with an empty Projects list and keeps Studio’s Geist typography, navigation and task views. Upgrading removes untouched sample projects while retaining a previous browser save under its original storage key. Finance and Coffee link to the existing Life OS tools; neither dataset is copied into this repository.
 
 **Private projects:** provision an owner in Supabase Authentication, then use **Open private workspace** with that email and password/PIN. The private workspace starts empty. To restore a Life OS v1 JSON backup, click the private workspace status, select a backup and check the counts before confirming. Restore is available only in an empty workspace. Legacy fields and attachment bytes are retained inside the private snapshot. Demo edits never sync to Supabase.
 
