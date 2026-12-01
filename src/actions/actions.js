@@ -5,6 +5,7 @@ import { $, $$, TODAY, addD, dOff, esc, fmtDate, iso, parse, uid } from '../core
 import { PR, PSTAT, ST } from '../core/constants.js';
 import { seed } from '../data/seed.js';
 import { normalizeCategory, projectCategory, UNCATEGORIZED } from '../core/project-organization.js';
+import { isWorkspaceUiChoice } from '../core/workspace-preferences.js';
 import {
   D,
   DEFAULT_PREFS,
@@ -204,6 +205,7 @@ A.set = el => {
   if (/Tab$|Cat$|Mode$|View$/.test(k)) fxSet({ tabs: true });
   if (k === 'inboxSel' && !v) v = null;
   S.ui[k] = v;
+  if (isWorkspaceUiChoice(k)) save();
   if (k === 'membersTab' || k === 'searchCat') S.ui.pop = null;
   render();
 };
@@ -222,6 +224,7 @@ A.closeMnav = () => {
 };
 A.toggleExpand = el => {
   S.ui.expanded[el.dataset.id] = !S.ui.expanded[el.dataset.id];
+  save();
   render();
 };
 A.goTasks = el => {
@@ -1033,6 +1036,7 @@ A.setGroup = el => {
 A.toggleGroup = el => {
   const gk = el.dataset.gk;
   S.ui.collapsedGroups[gk] = el.getAttribute('aria-expanded') === 'true';
+  save();
   render();
 };
 A.setViewMode = el => {
@@ -1153,11 +1157,13 @@ A.delView = el => {
 /* board column menu */
 A.toggleCol = el => {
   delete S.ui.collapsedCols[el.dataset.ck];
+  save();
   render();
 };
 A.colCollapse = el => {
   S.ui.collapsedCols[S.ui.pop.key + ':' + el.dataset.id] = true;
   S.ui.pop = null;
+  save();
   render();
 };
 A.colAdd = el => {
@@ -1215,6 +1221,7 @@ A.tlToday = () => {
 };
 IN.tlGroup = el => {
   S.ui.tlGroup = el.value;
+  save();
   render();
 };
 
@@ -1225,15 +1232,18 @@ IN.projQ = el => {
 };
 IN.projStatus = el => {
   S.ui.projStatus = el.value;
+  save();
   render();
 };
 IN.projSort = el => {
   S.ui.projSort = el.value;
+  save();
   render();
 };
 A.clearProjFilters = () => {
   S.ui.projQ = '';
   S.ui.projStatus = 'all';
+  save();
   render();
 };
 A.newProject = () => {
@@ -1252,6 +1262,7 @@ A.togglePinProj = el => {
 };
 IN.projGrouping = el => {
   S.ui.projGrouping = el.value === 'flat' ? 'flat' : 'category';
+  save();
   render();
 };
 A.editProject = el => {
@@ -1652,10 +1663,12 @@ IN.fileQ = el => {
 };
 IN.fileType = el => {
   S.ui.fileType = el.value;
+  save();
   render();
 };
 IN.fileSort = el => {
   S.ui.fileSort = el.value;
+  save();
   render();
 };
 A.renameFile = el => {
@@ -1728,6 +1741,7 @@ A.markAllRead = () => {
 };
 A.toggleUnreadOnly = () => {
   S.ui.inboxUnread = !S.ui.inboxUnread;
+  save();
   render();
 };
 A.openNotif = el => {

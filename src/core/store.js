@@ -2,6 +2,7 @@
 import { TODAY, diffD, iso, parse, uid } from './utils.js';
 import { PCOLORS, TEAMS_SEED } from './constants.js';
 import { groupedProjects } from './project-organization.js';
+import { workspaceSnapshot, workspaceUiFromSnapshot } from './workspace-preferences.js';
 import { seed } from '../data/seed.js';
 import { cleanSampleProjects } from '../data/clean-sample-projects.js';
 
@@ -66,6 +67,7 @@ export const S = {
   prefs: Object.assign({}, DEFAULT_PREFS, saved?.prefs || {}),
   views: saved?.views || {},
   ui: {
+    ...workspaceUiFromSnapshot(saved),
     landing: true,
     fx: {},
     auth: null,
@@ -75,12 +77,9 @@ export const S = {
     route: 'home',
     params: {},
     history: [],
-    collapsed: !!saved?.collapsed,
     mnav: false,
-    expanded: { p1: true },
     drawer: null,
     drawerFull: false,
-    drawerTab: 'comments',
     modals: [],
     pop: null,
     palette: null,
@@ -90,24 +89,11 @@ export const S = {
     composer: null,
     editCell: null,
     openTasks: {},
-    collapsedGroups: {},
     calDate: iso(TODAY),
-    calMode: 'month',
-    tlZoom: 'week',
-    tlGroup: 'status',
-    fileView: 'grid',
-    projView: 'grid',
-    homeTab: 'upcoming',
-    inboxCat: 'all',
-    inboxUnread: false,
     inboxSel: null,
-    notifFilter: 'all',
     settings: 'appearance',
     searchQ: '',
     searchCat: 'all',
-    myView: 'list',
-    membersTab: 'members',
-    collapsedCols: {},
     errors: {},
     drafts: {},
   },
@@ -123,7 +109,7 @@ export function save() {
   clearTimeout(_saveT);
   _saveT = setTimeout(() => {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({ data: S.data, prefs: S.prefs, views: S.views, collapsed: S.ui.collapsed }));
+      localStorage.setItem(STORE_KEY, JSON.stringify(workspaceSnapshot(S)));
     } catch {
       /* storage full or blocked: keep working in memory */
     }

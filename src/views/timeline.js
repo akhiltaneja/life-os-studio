@@ -6,7 +6,9 @@ import { av, empty, stIcon } from '../ui/helpers.js';
 import { applyView, groupTasks, viewOf, viewToolbar } from '../shell/view-engine.js';
 import { startOfWeek } from './calendar.js';
 
-export function tlControls() {
+const timelineGroup = key => S.ui.tlGroup ?? (key === 'tl' ? 'project' : 'status');
+
+export function tlControls(key) {
   return `<div class="seg" style="margin-left:4px">${[
     ['week', 'Weeks'],
     ['month', 'Months'],
@@ -19,7 +21,7 @@ export function tlControls() {
     ['project', 'Group: Project'],
     ['none', 'No grouping'],
   ]
-    .map(([k, n]) => `<option value="${k}" ${S.ui.tlGroup === k ? 'selected' : ''}>${n}</option>`)
+    .map(([k, n]) => `<option value="${k}" ${timelineGroup(key) === k ? 'selected' : ''}>${n}</option>`)
     .join('')}</select>
   <button class="btn btn-ghost" data-a="tlToday">${ic('crosshair', 14)}Today</button>`;
 }
@@ -28,10 +30,10 @@ export function timelineHtml(ts, key, p) {
   const rs = startOfWeek(addD(TODAY, S.ui.tlZoom === 'week' ? -21 : -56));
   const nDays = S.ui.tlZoom === 'week' ? 7 * 13 : 7 * 34;
   const X = ds => diffD(parse(ds), rs) * dw;
-  const g = S.ui.tlGroup;
+  const g = timelineGroup(key);
   const groups = groupTasks(
     ts.filter(t => t.due),
-    g === 'project' && p ? 'status' : g,
+    g,
   ).filter(G => G.tasks.length);
   const rows = [];
   const ms = p
@@ -181,10 +183,6 @@ export function tlAfter() {
 export function pageWsTimeline() {
   const key = 'tl';
   const v = viewOf(key);
-  if (!S.ui._tlWsInit) {
-    S.ui._tlWsInit = 1;
-    S.ui.tlGroup = 'project';
-  }
   return `<div class="page flush"><div class="ph"><div><h1>Timeline</h1><p>Schedules, dependencies, and milestones across projects.</p></div></div>
   ${viewToolbar(key, { group: false, extra: tlControls(key) })}${timelineHtml(applyView(allTasks(), v), key, null)}</div>`;
 }

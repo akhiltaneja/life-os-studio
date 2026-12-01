@@ -1,5 +1,6 @@
 import { A } from '../actions/actions.js';
 import { DEFAULT_PREFS, S, normalizeProfile, usePrivateStorage } from '../core/store.js';
+import { workspaceSnapshot, workspaceUiFromSnapshot } from '../core/workspace-preferences.js';
 import { seed } from '../data/seed.js';
 import { ic } from '../core/icons.js';
 import { toast } from '../ui/toast.js';
@@ -11,7 +12,7 @@ let active = false,
   revision = 0,
   timer,
   owner;
-const payload = () => ({ data: S.data, prefs: S.prefs, views: S.views, collapsed: S.ui.collapsed });
+const payload = () => workspaceSnapshot(S);
 function status(label) {
   S.ui.studioStatus = label;
   const node = document.getElementById('studio-sync');
@@ -200,7 +201,7 @@ export async function openStoredWorkspace() {
     S.data = snap.data;
     S.prefs = { ...DEFAULT_PREFS, ...snap.prefs };
     S.views = snap.views || {};
-    S.ui.collapsed = !!snap.collapsed;
+    Object.assign(S.ui, workspaceUiFromSnapshot(snap));
     active = true;
     status(revision ? 'Synced' : 'Your workspace');
     A.signOut = () => leave().catch(err => toast(err.message, { kind: 'err' }));
