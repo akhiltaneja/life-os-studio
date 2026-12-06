@@ -17,7 +17,7 @@ export function showLanding(message = '') {
       <section class="studio-hero">
         <h1>A calmer workspace<br>for work and life.</h1>
         <p>Organize your projects and tasks, all in one place.</p>
-        <div class="studio-action"><button class="studio-button" type="button" data-studio-login>Log in to Studio ${ic('arrow-right', 16)}</button></div>
+        <div class="studio-action">${message ? '<button class="studio-button" type="button" data-studio-retry>Try again</button>' : `<button class="studio-button" type="button" data-studio-login>Log in to Studio ${ic('arrow-right', 16)}</button>`}</div>
         <p class="studio-connection" role="status"></p>
       </section>
       <figure class="studio-preview" id="workspace-preview">
@@ -29,5 +29,6 @@ export function showLanding(message = '') {
   </div>`;
   app.querySelector('.studio-connection').textContent = message;
   for (const button of app.querySelectorAll('[data-studio-login]')) button.addEventListener('click', signIn);
-  if (location.hash === '#login') signIn();
+  app.querySelector('[data-studio-retry]')?.addEventListener('click', () => location.reload());
+  if (!message && location.hash === '#login') signIn();
 }

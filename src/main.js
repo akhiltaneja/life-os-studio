@@ -58,7 +58,7 @@ import { openStoredWorkspace } from './features/private-workspace.js';
 import { showLanding } from './pages/landing.js';
 import { S, D } from './core/store.js';
 import { A } from './actions/actions.js';
-import { ROUTE_NAMES, render, go } from './shell/render.js';
+import { initialRoute, render, go } from './shell/render.js';
 
 window.addEventListener('pageshow', event => {
   if (event.persisted) location.reload();
@@ -78,9 +78,9 @@ window.addEventListener('pageshow', event => {
     l.setAttribute('aria-live', 'polite');
     document.body.appendChild(l);
   }
-  const h = (location.hash || '').slice(1);
-  if (h && ROUTE_NAMES[h]) S.ui.route = h;
-  else S.ui.route = S.prefs.home || 'home';
+  const { route, params } = initialRoute(location.hash);
+  S.ui.route = route;
+  S.ui.params = params;
   render();
 })();
 

@@ -18,13 +18,26 @@ function status(label) {
   const node = document.getElementById('studio-sync');
   if (node) node.textContent = label;
 }
-async function api(method, body) {
-  const result = await fetch('/api/workspace', {
+const sessionLock = run => (navigator.locks ? navigator.locks.request('life-os-studio-auth', run) : run());
+const canRenew = response => response.status === 401 && response.headers.get('X-Studio-Can-Renew') === '1';
+function request(method, body) {
+  return fetch('/api/workspace', {
     method,
     cache: 'no-store',
     headers: { 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
   });
+}
+async function api(method, body) {
+  let result = await request(method, body);
+  if (canRenew(result) && (method === 'GET' || method === 'PUT')) {
+    result = await sessionLock(async () => {
+      const retry = await request(method, body);
+      if (!canRenew(retry)) return retry;
+      const renewal = await request('POST', { refresh: true });
+      return renewal.ok ? request(method, body) : renewal;
+    });
+  }
   if (!result.ok)
     throw Object.assign(new Error((await result.json().catch(() => ({}))).error || 'Could not reach workspace storage.'), { code: result.status });
   return result.status === 204 ? null : result.json();
@@ -144,7 +157,7 @@ export function signIn() {
     form.setAttribute('aria-busy', 'true');
     button.textContent = 'Logging in…';
     try {
-      await api('POST', Object.fromEntries(new FormData(form)));
+      await sessionLock(() => api('POST', Object.fromEntries(new FormData(form))));
       form.reset();
       if (location.hash === '#login') history.replaceState(null, '', location.pathname + location.search);
       location.reload();
@@ -164,7 +177,7 @@ async function leave() {
     toast('Changes are not saved. Retry or download a copy first.', { kind: 'err' });
     return;
   }
-  await api('DELETE');
+  await sessionLock(() => api('DELETE'));
   location.replace(location.pathname);
 }
 A.studioAccount = () => {

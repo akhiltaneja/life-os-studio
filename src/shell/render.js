@@ -2,7 +2,7 @@
    SHELL: render loop, router, sidebar, topbar, skeletons, filter engine
    ===================================================================== */
 import { $, $$ } from '../core/utils.js';
-import { D, S, mem, proj, team } from '../core/store.js';
+import { D, S, canSee, mem, proj, team } from '../core/store.js';
 import { applyPrefs } from '../core/theme.js';
 import { enhanceSelects, selectMenu } from '../ui/select.js';
 import { renderShell } from './layout.js';
@@ -11,6 +11,8 @@ import { tlAfter } from '../views/timeline.js';
 import { renderLayer } from '../overlays/drawer.js';
 import { placePop } from '../overlays/popovers.js';
 import { renderAuth } from '../pages/auth.js';
+import { SET_NAV } from '../pages/settings.js';
+import { routeFromHash, routeHash } from './route-location.js';
 
 export const ROUTE_NAMES = {
   home: 'Home',
@@ -55,12 +57,31 @@ export const ROUTE_ICONS = {
   archive: 'archive',
 };
 
+export function initialRoute(hash) {
+  const { route, params } = routeFromHash(hash);
+  if (route === 'project') {
+    const p = proj(params.id);
+    if (!canSee(p) || p.archived) return { route: 'projects', params: {} };
+    const tab = params.tab;
+    const valid = PTABS.some(([key]) => key === tab) || D().savedViews.some(v => v.project === p.id && 'v:' + v.id === tab);
+    return { route, params: { id: p.id, tab: valid ? tab : 'board' } };
+  }
+  if (route === 'member') return mem(params.id) ? { route, params: { id: params.id } } : { route: 'members', params: {} };
+  if (route === 'team') return team(params.id) ? { route, params: { id: params.id } } : { route: 'teams', params: {} };
+  if (route === 'settings' && SET_NAV.some(([, items]) => items.some(([key]) => key === params.sec))) return { route, params: { sec: params.sec } };
+  return { route: Object.hasOwn(ROUTE_NAMES, route) ? route : S.prefs.home || 'home', params: {} };
+}
+
 export function go(route, params = {}, opt = {}) {
   if (route === 'project' && !params.tab) params.tab = 'board';
   if (!opt.back) S.ui.history.push({ route: S.ui.route, params: S.ui.params });
   const same = S.ui.route === route && JSON.stringify(S.ui.params) === JSON.stringify(params);
   S.ui.route = route;
   S.ui.params = params;
+  if (!S.ui.landing) {
+    const hash = routeHash(route, params);
+    if (location.hash !== hash) history.replaceState(history.state, '', hash);
+  }
   S.ui.mnav = false;
   S.ui.sel.clear();
   S.ui.pop = null;
