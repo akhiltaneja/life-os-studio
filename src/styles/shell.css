@@ -107,6 +107,18 @@ svg.logo {
 .sgroup-h .ibtn:focus-visible {
   opacity: 1;
 }
+.side-projects-heading {
+  flex: 1;
+  align-self: stretch;
+  text-align: left;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  border-radius: var(--r-sm);
+}
+.side-projects-heading:hover,
+.side-projects-heading:focus-visible {
+  color: var(--text);
+}
 .side-project-group {
   margin: 3px 0 6px;
 }

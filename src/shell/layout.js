@@ -111,7 +111,7 @@ export function renderSidebar() {
         ${sItem('activity', 'Activity', 'activity')}
       </div>
       <div class="sgroup" id="side-projects">
-        <div class="sgroup-h"><span>Projects</span><span class="sp"></span><button class="ibtn ibtn-xs" data-a="newProject" data-tip="New project  P" aria-label="New project">${ic('plus', 14)}</button></div>
+        <div class="sgroup-h"><button type="button" class="side-projects-heading" data-a="go" data-r="projects">Projects</button><button class="ibtn ibtn-xs" data-a="newProject" data-tip="New project  P" aria-label="New project">${ic('plus', 14)}</button></div>
         ${sidebarProjectGroups()
           .map(
             ({ title, projects, pinned }) => `<div class="side-project-group" role="group" aria-label="${esc(title)}">
