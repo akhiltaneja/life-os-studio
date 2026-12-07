@@ -10,13 +10,8 @@
   min-height: 0;
   align-items: flex-start;
 }
-.board::after {
-  content: '';
-  flex: 0 0 8px;
-}
 .bcol {
-  width: 284px;
-  flex-shrink: 0;
+  flex: 1 0 248px;
   display: flex;
   flex-direction: column;
   max-height: 100%;
@@ -25,7 +20,7 @@
   border: 1px solid var(--divider);
 }
 .bcol.collapsed {
-  width: 44px;
+  flex: 0 0 44px;
   align-items: center;
   padding-top: 8px;
   cursor: pointer;

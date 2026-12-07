@@ -92,7 +92,7 @@ export function taskViewBody(type, ts, key, p) {
     'No tasks match these filters.',
     `<button class="btn btn-secondary btn-sm" data-a="clearFilters" data-key="${key}">Clear filters</button>`,
   );
-  if (type === 'board') return viewToolbar(key, { group: false, right: addBtn }) + (noTasks ? emptyAll : boardHtml(ts, key, { project: p.id }));
+  if (type === 'board') return viewToolbar(key, { group: false, right: addBtn }) + boardHtml(ts, key, { project: p.id });
   if (type === 'list')
     return (
       viewToolbar(key, { right: addBtn }) +

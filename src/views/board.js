@@ -1,7 +1,8 @@
 /* ---------- BOARD ---------- */
 import { esc } from '../core/utils.js';
 import { ic } from '../core/icons.js';
-import { PR, STATUSES } from '../core/constants.js';
+import { PR } from '../core/constants.js';
+import { BOARD_COLUMNS, tasksInBoardColumn } from '../core/board-columns.js';
 import { S, commentsOf, pColor, proj } from '../core/store.js';
 import { av, dueHtml, lbl, prIcon, progBar, stIcon, taskHistoryLabel } from '../ui/helpers.js';
 import { fxc } from '../shell/render.js';
@@ -30,8 +31,8 @@ export function kcard(t, opt = {}) {
   </div>`;
 }
 export function boardHtml(ts, key, opt = {}) {
-  return `<div class="board" data-keep="board:${key}">${STATUSES.map(s => {
-    const col = ts.filter(t => t.status === s.id).sort((a, b) => a.order - b.order);
+  return `<div class="board" data-keep="board:${key}">${BOARD_COLUMNS.map(s => {
+    const col = tasksInBoardColumn(ts, s.id).sort((a, b) => a.order - b.order);
     const ck = key + ':' + s.id;
     if (S.ui.collapsedCols[ck])
       return `<div class="bcol collapsed" data-a="toggleCol" data-ck="${ck}" data-drop-col="${s.id}" data-key="${key}" role="button" aria-label="Expand ${s.name}" title="Expand">${stIcon(s.id)}<span class="vname">${s.name}<span class="faint">${col.length}</span></span></div>`;

@@ -1,11 +1,12 @@
 /* ---------- drag & drop ---------- */
 import { $, $$, addD, diffD, fmtDate, iso, parse } from '../core/utils.js';
 import { PR, ST } from '../core/constants.js';
+import { statusAfterBoardDrop } from '../core/board-columns.js';
 import { D, S, proj, save, sidebarProjectSiblings, task } from '../core/store.js';
 import { mutate, toast } from '../ui/toast.js';
 import { fxSet, render } from '../shell/render.js';
 import { viewOf } from '../shell/view-engine.js';
-import { applyPatch, handleFiles, updateTask } from './actions.js';
+import { applyPatch, colTasks, handleFiles, updateTask } from './actions.js';
 
 export let DRAG = null;
 export function clearDropMarks() {
@@ -61,14 +62,14 @@ document.addEventListener('dragover', e => {
   }
   if (!DRAG) return;
   if (DRAG.type === 'card') {
-    const col = e.target.closest('[data-drop-col]');
+    const col = e.target.closest('section[data-drop-col]');
     if (!col) return;
     e.preventDefault();
     $$('.bcol.over').forEach(x => x !== col && x.classList.remove('over'));
     col.classList.add('over');
     const body = col.querySelector('[data-col-body]');
     if (!body) return;
-    const cards = [...body.querySelectorAll('.kcard:not(.dragging)')];
+    const cards = [...body.querySelectorAll('.kcard')].filter(card => card.dataset.dragCard !== DRAG.id);
     const after = cards.find(c => {
       const r = c.getBoundingClientRect();
       return e.clientY < r.top + r.height / 2;
@@ -81,6 +82,7 @@ document.addEventListener('dragover', e => {
     const ref = after || body.querySelector('.addcard, .composer');
     if (line.nextSibling !== ref || line.parentNode !== body) body.insertBefore(line, ref);
     DRAG.col = col.dataset.dropCol;
+    DRAG.boardKey = col.dataset.key;
     DRAG.before = after ? after.dataset.dragCard : null;
   } else if (DRAG.type === 'row') {
     const row = e.target.closest('.trow[data-task-row]');
@@ -135,22 +137,25 @@ document.addEventListener('drop', e => {
   DRAG = null;
   clearDropMarks();
   if (d.type === 'card' && d.col) {
+    const target = e.target.closest('section[data-drop-col]');
+    if (target?.dataset.dropCol !== d.col || target.dataset.key !== d.boardKey) return;
     const t = task(d.id);
-    const colTs = D()
-      .tasks.filter(x => x.status === d.col && x.id !== t.id && !x.archived)
+    const colTs = colTasks(d.boardKey, d.col)
+      .filter(x => x.id !== t.id)
       .sort((a, b) => a.order - b.order);
     let order;
-    if (d.before) {
-      const i = colTs.findIndex(x => x.id === d.before);
+    const i = colTs.findIndex(x => x.id === d.before);
+    if (i >= 0) {
       const prev = colTs[i - 1];
       const nx = colTs[i];
       order = prev ? (prev.order + nx.order) / 2 : nx.order - 1;
     } else order = colTs.length ? colTs[colTs.length - 1].order + 1 : t.order;
-    const moved = t.status !== d.col;
+    const status = statusAfterBoardDrop(t.status, d.col);
+    const moved = t.status !== status;
     fxSet({ moved: t.id });
     mutate(() => {
       t.order = order;
-      if (moved) applyPatch(t, { status: d.col });
+      if (moved) applyPatch(t, { status });
     });
     if (moved) toast(`Moved “${t.title}” to ${ST[d.col].name}`, { ms: 2200 });
   } else if (d.type === 'row' && d.target) {
