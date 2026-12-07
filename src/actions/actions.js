@@ -4,7 +4,14 @@
 import { $, $$, TODAY, addD, dOff, esc, fmtDate, iso, parse, uid } from '../core/utils.js';
 import { PR, PSTAT, ST } from '../core/constants.js';
 import { seed } from '../data/seed.js';
-import { normalizeCategory, projectCategory, UNCATEGORIZED } from '../core/project-organization.js';
+import {
+  NEW_PROJECT_CATEGORY,
+  normalizeCategory,
+  projectCategory,
+  projectCategoryOptions,
+  resolveProjectCategory,
+  UNCATEGORIZED,
+} from '../core/project-organization.js';
 import { PROJECT_LINK_FIELDS, projectLinkDrafts, projectLinks, validateProjectLinks } from '../core/project-links.js';
 import { isWorkspaceUiChoice } from '../core/workspace-preferences.js';
 import {
@@ -1288,6 +1295,25 @@ IN.pform = el => {
     S.ui.errors.pname = null;
     render();
   }
+  if (el.dataset.f === 'newCategory' && S.ui.errors.category && el.value.trim()) {
+    delete S.ui.errors.category;
+    render();
+  }
+};
+IN.projectCategory = el => {
+  const f = S.ui.pform;
+  f.categoryChoice = el.value;
+  delete S.ui.errors.category;
+  if (el.value !== NEW_PROJECT_CATEGORY) {
+    f.category = el.value.slice('category:'.length);
+    if ($('#p-new-category')) {
+      render();
+      $('[data-for="p-category"]')?.focus();
+    }
+    return;
+  }
+  render();
+  $('#p-new-category')?.focus();
 };
 IN.pformLink = el => {
   const index = Number(el.dataset.i);
@@ -1381,11 +1407,18 @@ A.submitProject = () => {
   const f = S.ui.pform;
   f.name = ($('#p-name')?.value || '').trim();
   f.desc = $('#p-desc')?.value || '';
-  f.category = normalizeCategory($('#p-category')?.value);
   if (!f.name) {
     S.ui.errors.pname = 'Give the project a name';
     render();
     $('#p-name')?.focus();
+    return;
+  }
+  const isNewCategory = f.categoryChoice === NEW_PROJECT_CATEGORY;
+  const category = resolveProjectCategory(isNewCategory ? f.newCategory : f.category, projectCategoryOptions(D().projects.filter(canSee)));
+  if (isNewCategory && !category) {
+    S.ui.errors.category = 'Enter a category name, or select Uncategorized.';
+    render();
+    $('#p-new-category')?.focus();
     return;
   }
   const { links, index, error } = validateProjectLinks(f.linkDrafts);
@@ -1396,6 +1429,7 @@ A.submitProject = () => {
     return;
   }
   f.links = links;
+  f.category = category;
   if (m.edit) {
     const p = proj(m.edit);
     if (

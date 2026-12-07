@@ -1,10 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupedProjects, normalizeCategory, projectCategory } from '../src/core/project-organization.js';
+import { groupedProjects, normalizeCategory, projectCategory, projectCategoryOptions, resolveProjectCategory } from '../src/core/project-organization.js';
 
 const game = { id: '1', name: 'Cinder Run', legacy: { id: 'codex-cinder-run' } };
 const plain = { id: '2', name: 'My project' };
 const pinned = { id: '3', name: 'Personal site', category: 'Web & Design', pinned: true, fav: false };
+
+test('category picker reuses existing names and saves normalized custom categories', () => {
+  const options = projectCategoryOptions([plain, game, { category: 'games' }, { category: 'Learning' }]);
+  assert.equal(options.filter(name => name.toLowerCase() === 'games').length, 1);
+  assert.ok(options.includes('Learning'));
+  assert.equal(resolveProjectCategory('  learning  ', options), 'Learning');
+  assert.equal(resolveProjectCategory('Long    term', options), 'Long term');
+  assert.equal(resolveProjectCategory('uncategorized', options), '');
+});
 
 test('suggests a category for the import and respects explicit edits and clears', () => {
   assert.equal(projectCategory(game), 'Games');

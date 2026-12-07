@@ -1,5 +1,6 @@
 export const PROJECT_CATEGORIES = ['Personal', 'Finance & Trading', 'Games', 'Web & Design', 'Apps & Tools', 'Research & Automation'];
 export const UNCATEGORIZED = 'Uncategorized';
+export const NEW_PROJECT_CATEGORY = '__new_project_category__';
 
 export function normalizeCategory(value) {
   return typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').slice(0, 48) : '';
@@ -16,6 +17,21 @@ export function projectCategory(project) {
   if (/phantom forge|portfolio site|personal website|kern studio|desingn studio|design studio/.test(name)) return 'Web & Design';
   if (/scout|research|monitoring|findings|fomo|meme coin|trend radar|setups desk/.test(name)) return 'Research & Automation';
   return 'Apps & Tools';
+}
+
+export function projectCategoryOptions(projects) {
+  const categories = new Map();
+  for (const name of [...PROJECT_CATEGORIES, ...projects.map(projectCategory)]) {
+    const key = name.toLowerCase();
+    if (key !== UNCATEGORIZED.toLowerCase() && !categories.has(key)) categories.set(key, name);
+  }
+  return [...categories.values()].sort((a, b) => a.localeCompare(b));
+}
+
+export function resolveProjectCategory(value, options) {
+  const name = normalizeCategory(value);
+  const key = name.toLowerCase();
+  return key === UNCATEGORIZED.toLowerCase() ? '' : options.find(option => option.toLowerCase() === key) || name;
 }
 
 export function groupedProjects(projects, byCategory = true) {
