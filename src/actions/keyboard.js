@@ -9,7 +9,8 @@ import { A, KEY } from './actions.js';
 
 export let gPending = 0;
 document.addEventListener('keydown', e => {
-  if (S.ui.landing || document.querySelector('#studio-dialog[open]')) return;
+  if (S.ui.landing || document.querySelector('#studio-dialog[open], .studio-pages-dialog[open]')) return;
+  if (!S.ui.palette && !S.ui.modals.length && e.target.closest?.('.studio-pages')) return;
   const mod = e.metaKey || e.ctrlKey;
   const t = e.target;
   const typing = t.matches?.('input, textarea, select, [contenteditable="true"]');

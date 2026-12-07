@@ -13,6 +13,7 @@ import { placePop } from '../overlays/popovers.js';
 import { renderAuth } from '../pages/auth.js';
 import { SET_NAV } from '../pages/settings.js';
 import { routeFromHash, routeHash } from './route-location.js';
+import { mountPages, pagesEnabled } from '../features/pages.js';
 
 export const ROUTE_NAMES = {
   home: 'Home',
@@ -59,6 +60,12 @@ export const ROUTE_ICONS = {
 
 export function initialRoute(hash) {
   const { route, params } = routeFromHash(hash);
+  if (route === 'page' || route === 'pages')
+    return pagesEnabled
+      ? params.id && route === 'page'
+        ? { route, params: { id: params.id } }
+        : { route: 'pages', params: {} }
+      : { route: 'home', params: {} };
   if (route === 'project') {
     const p = proj(params.id);
     if (!canSee(p) || p.archived) return { route: 'projects', params: {} };
@@ -130,7 +137,7 @@ export function tryFocus(key) {
 export function pageTitle() {
   const u = S.ui;
   if (u.auth) return 'Gr8r Studio';
-  let t = ROUTE_NAMES[u.route] || 'Not found';
+  let t = ROUTE_NAMES[u.route] || (['pages', 'page'].includes(u.route) ? 'Pages' : 'Not found');
   if (u.route === 'project' && proj(u.params.id)) t = `${(PTABS.find(x => x[0] === u.params.tab) || [0, 'Saved view'])[1]} · ${proj(u.params.id).name}`;
   if (u.route === 'member' && mem(u.params.id)) t = mem(u.params.id).name;
   if (u.route === 'team' && team(u.params.id)) t = team(u.params.id).name;
@@ -174,6 +181,7 @@ export function render() {
   }
   const keep = $$('[data-keep]').map(el => [el.dataset.keep, el.scrollTop, el.scrollLeft]);
   $('#app').innerHTML = S.ui.auth ? renderAuth() : renderShell();
+  mountPages();
   $('#layer').innerHTML = renderLayer();
   makeFocusable();
   keep.forEach(([k, t, l]) => {

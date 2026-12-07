@@ -1,6 +1,6 @@
 export function routeHash(route, params) {
   const query = new URLSearchParams();
-  const keys = route === 'project' ? ['id', 'tab'] : ['member', 'team'].includes(route) ? ['id'] : route === 'settings' ? ['sec'] : [];
+  const keys = route === 'project' ? ['id', 'tab'] : ['member', 'team', 'page'].includes(route) ? ['id'] : route === 'settings' ? ['sec'] : [];
   for (const key of keys) if (params[key]) query.set(key, params[key]);
   return '#' + route + (query.size ? '?' + query : '');
 }

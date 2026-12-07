@@ -1,0 +1,240 @@
+.studio-pages {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: clamp(16px, 4vw, 56px);
+}
+.studio-pages-header,
+.studio-pages-actions,
+.studio-pages-tools,
+.studio-pages-dialog header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.studio-pages-header,
+.studio-pages-dialog header {
+  justify-content: space-between;
+}
+.studio-pages-header h1 {
+  font-size: 30px;
+  margin: 0;
+}
+.studio-pages-header p,
+.studio-pages-hint,
+.studio-pages-message,
+.studio-pages-empty {
+  color: var(--text-3);
+}
+.studio-pages-header p {
+  margin: 5px 0;
+}
+.studio-pages-index {
+  margin-top: 24px;
+}
+.studio-pages-index-list,
+.studio-page-children {
+  margin-top: 16px;
+}
+.studio-pages-empty {
+  padding: 24px 12px;
+}
+.studio-pages-actions [role='status'] {
+  margin-inline: auto 8px;
+  font-size: 12px;
+}
+.studio-page-title {
+  width: 100%;
+  font: inherit;
+  font-size: clamp(25px, 4vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  margin: 18px 0 12px;
+  padding: 5px 0;
+}
+.studio-pages-editor {
+  font-size: 15px;
+  line-height: 1.65;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.studio-pages-prose {
+  min-height: 160px;
+  padding: 10px 0 24px;
+  outline: none;
+}
+.studio-pages-prose > :first-child {
+  margin-top: 0;
+}
+.studio-pages-prose p {
+  min-height: 1.5em;
+  margin: 0 0 0.55em;
+}
+.studio-pages-prose h1,
+.studio-pages-prose h2,
+.studio-pages-prose h3 {
+  line-height: 1.25;
+  margin: 1em 0 0.4em;
+}
+.studio-pages-prose h1 {
+  font-size: 29px;
+}
+.studio-pages-prose h2 {
+  font-size: 24px;
+}
+.studio-pages-prose h3 {
+  font-size: 19px;
+}
+.studio-pages-prose ul,
+.studio-pages-prose ol {
+  padding-inline-start: 1.5em;
+}
+.studio-pages-prose [data-type='taskList'] {
+  list-style: none;
+  padding-inline-start: 0;
+}
+.studio-pages-prose [data-type='taskItem'] {
+  display: flex;
+  gap: 8px;
+}
+.studio-pages-prose [data-type='taskItem'] > div {
+  flex: 1;
+  min-width: 0;
+}
+.studio-pages-prose [data-checked='true'] > div > p {
+  text-decoration: line-through;
+  color: var(--text-3);
+}
+.studio-pages-prose pre {
+  overflow: auto;
+}
+.studio-pages-block {
+  position: relative;
+  margin: 0.65em 0;
+  padding-inline-end: 34px;
+}
+.studio-pages-block-remove {
+  position: absolute;
+  inset: 0 0 auto auto;
+}
+.studio-pages-choice {
+  display: block;
+  width: 100%;
+  text-align: start;
+  color: inherit;
+  text-decoration: none;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+.studio-pages-choice:not(:disabled):hover {
+  background: var(--surface-2);
+}
+.studio-pages-choice small {
+  display: block;
+  color: var(--text-3);
+}
+.studio-pages-block figure {
+  margin: 0;
+}
+.studio-pages-block img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.studio-pages-image-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-3);
+  font-size: 12px;
+}
+.studio-pages-table-scroll {
+  overflow: auto;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.studio-pages-table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13px;
+}
+.studio-pages-table td,
+.studio-pages-table th {
+  border: 1px solid var(--border);
+  text-align: start;
+  padding: 4px;
+  overflow-wrap: anywhere;
+}
+.studio-pages-th {
+  border: 0;
+  background: transparent;
+  text-align: start;
+  color: inherit;
+  font: inherit;
+  padding: 6px;
+  width: 100%;
+}
+.studio-pages-cell {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.studio-pages-cell input,
+.studio-pages-cell select {
+  flex: 1;
+  min-width: 0;
+  padding: 4px;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+}
+.studio-pages-dialog {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  width: min(440px, 94vw);
+  max-height: 86vh;
+  margin: auto;
+}
+.studio-pages-dialog::backdrop {
+  background: #10101465;
+}
+.studio-pages-dialog h2 {
+  font-size: 17px;
+  margin: 0;
+}
+.studio-pages-dialog-body {
+  margin-top: 14px;
+}
+.studio-pages-dialog .input {
+  width: 100%;
+}
+.studio-pages-dialog label {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.studio-pages-dialog [hidden],
+.studio-pages [hidden] {
+  display: none;
+}
+.studio-pages-dialog form > .btn-primary {
+  margin-top: 10px;
+}
+.studio-pages-picker {
+  max-height: 48vh;
+  overflow: auto;
+  margin: 8px 0;
+}

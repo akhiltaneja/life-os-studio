@@ -1255,12 +1255,12 @@ A.clearProjFilters = () => {
   save();
   render();
 };
-A.newProject = () => {
+A.newProject = options => {
   S.ui.pform = { name: '', desc: '', icon: 'folder', color: 'indigo', team: me().team, lead: D().me, due: dOff(30), tmpl: 'blank' };
   S.ui.pform.linkDrafts = projectLinkDrafts({});
   S.ui.errors = {};
   S.ui.pop = null;
-  openModal({ type: 'project' });
+  openModal({ type: 'project', afterCreate: options?.afterCreate });
 };
 A.togglePinProj = el => {
   const project = proj(el.dataset.id);
@@ -1463,7 +1463,12 @@ A.submitProject = () => {
   )
     return;
   S.ui.modals.pop();
-  go('project', { id: p.id, tab: S.prefs.defaultTab || 'board' });
+  if (m.afterCreate) {
+    render();
+    m.afterCreate(p);
+  } else {
+    go('project', { id: p.id, tab: S.prefs.defaultTab || 'board' });
+  }
   toast(`Created ${p.name}${tasksOf(p.id).length ? ` with ${tasksOf(p.id).length} starter tasks` : ''}`);
 };
 A.dupProject = el => {

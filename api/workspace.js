@@ -1,15 +1,15 @@
 import { env } from 'node:process';
 
-const cookie = '__Host-studio';
-const refreshCookie = '__Host-studio-refresh';
+export const cookie = '__Host-studio';
+export const refreshCookie = '__Host-studio-refresh';
 const cookieValue = (name, token, age) => `${name}=${token}; Path=/; Max-Age=${age}; Secure; HttpOnly; SameSite=Strict`;
-const getCookie = (header, name) =>
+export const getCookie = (header, name) =>
   (header || '')
     .split(';')
     .map(v => v.trim())
     .find(v => v.startsWith(name + '='))
     ?.slice(name.length + 1);
-const safeToken = token => typeof token === 'string' && /^[a-zA-Z0-9._~-]+$/.test(token);
+export const safeToken = token => typeof token === 'string' && /^[a-zA-Z0-9._~-]+$/.test(token);
 const expiredCookies = [cookieValue(cookie, '', 0), cookieValue(refreshCookie, '', 0)];
 const invalidSession = new Set(['refresh_token_not_found', 'refresh_token_already_used', 'session_not_found', 'session_expired', 'user_not_found']);
 

@@ -29,18 +29,27 @@ function request(method, body) {
   });
 }
 async function api(method, body) {
-  let result = await request(method, body);
-  if (canRenew(result) && (method === 'GET' || method === 'PUT')) {
-    result = await sessionLock(async () => {
-      const retry = await request(method, body);
-      if (!canRenew(retry)) return retry;
-      const renewal = await request('POST', { refresh: true });
-      return renewal.ok ? request(method, body) : renewal;
-    });
-  }
+  const result = await (method === 'GET' || method === 'PUT' ? studioSessionRequest(() => request(method, body)) : request(method, body));
   if (!result.ok)
     throw Object.assign(new Error((await result.json().catch(() => ({}))).error || 'Could not reach workspace storage.'), { code: result.status });
   return result.status === 204 ? null : result.json();
+}
+export async function studioSessionRequest(run) {
+  const result = await run();
+  if (!canRenew(result)) return result;
+  return sessionLock(async () => {
+    const retry = await run();
+    if (!canRenew(retry)) return retry;
+    const renewal = await request('POST', { refresh: true });
+    return renewal.ok ? run() : renewal;
+  });
+}
+export async function waitForProjectSync() {
+  while (active && (busy || (dirty && !blocked))) {
+    if (!busy) await flush();
+    else await new Promise(resolve => setTimeout(resolve, 50));
+  }
+  if (!active || blocked) throw new Error('The project is not synced yet. Retry workspace sync, then add it from the project picker.');
 }
 function emptySnapshot() {
   const data = seed();

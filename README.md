@@ -10,7 +10,7 @@ A calm, structured project management workspace: home dashboard, inbox, my tasks
 board / list / table / calendar / timeline / files views, members, teams, activity and settings.
 
 Built with plain JavaScript ES modules and CSS, bundled by [Vite](https://vite.dev). There is no
-UI framework and no runtime dependency.
+UI framework; the optional Pages editor uses Tiptap.
 
 ![Gr8r Studio home dashboard](docs/preview.png)
 
@@ -86,3 +86,9 @@ Every push and pull request runs lint, the format check and a production build
 ## Deploy
 
 `vercel.json` builds with Vite and serves `dist/`.
+
+## Studio Pages (opt-in)
+
+Set `VITE_STUDIO_PAGES=true` for the Studio build to add Pages to the authenticated sidebar. Unset the variable and rebuild to hide Pages; the existing workspace, page rows and private uploads are not deleted.
+
+Before enabling Pages on a deployment, apply the additive `supabase/migrations/*_studio_pages.sql` migration to its Studio Supabase project. Pages uses the existing Studio session and project configuration (`SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`); no service-role key is needed. Files go directly to a private Pages bucket. Removing a file block does not erase the stored file. Pages does not move any existing project or create any starter content.

@@ -24,6 +24,7 @@ import { pageWsTimeline } from '../views/timeline.js';
 import { pageSettings } from '../pages/settings.js';
 import { pageStates, pageSystem } from '../pages/design-system.js';
 import { pageArchive } from '../features/archive.js';
+import { pagesEnabled, pagesMarkup } from '../features/pages.js';
 
 export function renderShell() {
   const u = S.ui;
@@ -41,6 +42,7 @@ export function renderShell() {
 export function renderPage() {
   const r = S.ui.route;
   try {
+    if (pagesEnabled && (r === 'page' || r === 'pages')) return pagesMarkup();
     const P = {
       home: pageHome,
       inbox: pageInbox,
@@ -104,6 +106,7 @@ export function renderSidebar() {
         <div class="sgroup-h">Workspace</div>
         ${sItem('overview', 'Overview', 'layout-dashboard')}
         ${sItem('projects', 'Projects', 'folder-kanban')}
+        ${pagesEnabled ? sItem('pages', 'Pages', 'files') : ''}
         ${sItem('tasks', 'Tasks', 'list-checks')}
         ${sItem('calendar', 'Calendar', 'calendar')}
         ${sItem('timeline', 'Timeline', 'chart-gantt')}
@@ -194,6 +197,8 @@ export function crumbs() {
           `<span class="pico" style="--c:${pColor(p)};width:16px;height:16px;border-radius:4px;display:grid;place-items:center;color:${pColor(p)}">${projectMark(p, 11)}</span>`,
         ),
       );
+  } else if (r === 'page' || r === 'pages') {
+    out.push(r === 'page' ? c('Pages', 'data-a="go" data-r="pages"') : c('Pages', '', true));
   } else if (r === 'member') {
     out.push(c('Members', 'data-a="go" data-r="members"'));
     out.push(c(mem(u.params.id)?.name || 'Member', '', true));
