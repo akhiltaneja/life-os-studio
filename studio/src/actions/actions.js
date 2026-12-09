@@ -14,6 +14,7 @@ import {
   UNCATEGORIZED,
 } from '../core/project-organization.js';
 import { PROJECT_LINK_FIELDS, projectLinkDrafts, projectLinks, validateProjectLinks } from '../core/project-links.js';
+import { reorderSidebarCategories, reorderSidebarPeers, sidebarCategoryKey } from '../core/sidebar-project-order.js';
 import { isWorkspaceUiChoice } from '../core/workspace-preferences.js';
 import {
   D,
@@ -27,6 +28,7 @@ import {
   mem,
   proj,
   save,
+  sidebarProjectGroups,
   sidebarProjectSiblings,
   task,
   tasksOf,
@@ -438,14 +440,42 @@ A._projMove = (el, d) => {
   const i = vis.indexOf(el.dataset.id);
   const j = i + d;
   if (i < 0 || j < 0 || j >= vis.length) return;
-  const o = D().projOrder;
-  const a = o.indexOf(vis[i]),
-    b = o.indexOf(vis[j]);
-  [o[a], o[b]] = [o[b], o[a]];
+  moveSidebarProject(el.dataset.id, vis[j], d > 0);
+};
+export function moveSidebarProject(id, target, after) {
+  const order = D().projOrder;
+  const next = reorderSidebarPeers(
+    order,
+    sidebarProjectSiblings(id).map(p => p.id),
+    id,
+    target,
+    after,
+  );
+  if (next === order) return;
+  D().projOrder = next;
   S.ui.pop = null;
   save();
   render();
-  toast(`Moved ${proj(el.dataset.id).name} ${d < 0 ? 'up' : 'down'}`, { ms: 1600 });
+  toast(`Moved ${proj(id).name}`, { ms: 1600 });
+}
+export function moveSidebarCategory(key, target, after) {
+  const groups = sidebarProjectGroups();
+  const order = S.ui.sidebarCategoryOrder;
+  const next = reorderSidebarCategories(order, groups, key, target, after);
+  if (next === order) return;
+  S.ui.sidebarCategoryOrder = next;
+  S.ui.pop = null;
+  save();
+  render();
+  toast(`Moved ${groups.find(group => sidebarCategoryKey(group) === key).title}`, { ms: 1600 });
+}
+A.categoryOrderMove = el => {
+  const keys = sidebarProjectGroups().map(sidebarCategoryKey).filter(Boolean);
+  const key = el.dataset.id;
+  const current = keys.indexOf(key);
+  const step = Number(el.dataset.v);
+  if (current < 0 || ![-1, 1].includes(step) || !keys[current + step]) return;
+  moveSidebarCategory(key, keys[current + step], step > 0);
 };
 A.toggleDrawerFull = () => {
   S.ui.drawerFull = !S.ui.drawerFull;

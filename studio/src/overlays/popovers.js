@@ -2,7 +2,7 @@
 import { $, MOD, MONL, TODAY, WD, addD, dOff, diffD, esc, fmtDate, iso, parse } from '../core/utils.js';
 import { ic, wsLogo } from '../core/icons.js';
 import { LABELS, PRIOS, PSTAT, STATUSES } from '../core/constants.js';
-import { D, S, allTasks, canSee, me, mem, pColor, proj, task, visibleProjects } from '../core/store.js';
+import { D, S, allTasks, canSee, me, mem, pColor, proj, sidebarProjectGroups, task, visibleProjects } from '../core/store.js';
 import { av, avStack, prIcon, stIcon } from '../ui/helpers.js';
 import { focusKey, render } from '../shell/render.js';
 import { FIELDS, viewOf } from '../shell/view-engine.js';
@@ -10,6 +10,7 @@ import { TCOLS } from '../views/table.js';
 import { startOfWeek } from '../views/calendar.js';
 import { ctxMenu } from './context-menu.js';
 import { projectLinks } from '../core/project-links.js';
+import { sidebarCategoryKey } from '../core/sidebar-project-order.js';
 
 export function openPop(el, extra = {}) {
   const r = el.getBoundingClientRect();
@@ -160,6 +161,18 @@ export function popHtml(p) {
         { search: 'Filter labels…' },
       );
       break;
+    case 'sidebarCategory': {
+      const keys = sidebarProjectGroups().map(sidebarCategoryKey).filter(Boolean);
+      const index = keys.indexOf(p.id);
+      if (index < 0) break;
+      inner = [-1, 1]
+        .map(
+          step =>
+            `<button type="button" class="mi" role="menuitem" data-a="categoryOrderMove" data-id="${esc(p.id)}" data-v="${step}" ${keys[index + step] ? '' : 'disabled'}>${ic(step < 0 ? 'arrow-up' : 'arrow-down', 14)}<span>Move ${step < 0 ? 'up' : 'down'}</span></button>`,
+        )
+        .join('');
+      break;
+    }
     case 'project':
       inner = popList(
         visibleProjects()

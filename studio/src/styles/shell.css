@@ -121,6 +121,7 @@ svg.logo {
 }
 .side-project-group {
   margin: 3px 0 6px;
+  position: relative;
 }
 .side-project-category {
   display: flex;
@@ -131,6 +132,23 @@ svg.logo {
   font-size: var(--fs-xs);
   font-weight: 550;
   color: var(--text-3);
+}
+.side-project-category[draggable='true'] {
+  cursor: grab;
+  user-select: none;
+}
+.side-project-category .side-order-handle {
+  margin-inline-start: auto;
+  opacity: 0;
+}
+.side-project-category:hover .side-order-handle,
+.side-project-category:focus-within .side-order-handle {
+  opacity: 1;
+}
+@media (pointer: coarse) {
+  .side-project-category .side-order-handle {
+    opacity: 1;
+  }
 }
 .side-project-group .sproj > .sitem {
   padding-inline-start: 14px;
@@ -243,6 +261,9 @@ svg.logo {
 .sitem:hover .sdot {
   display: none;
 }
+.side-project-group.drop-before::before,
+.side-project-group.drop-after::after,
+.sitem.drop-after::after,
 .sitem.drop-before::before {
   content: '';
   position: absolute;
@@ -253,6 +274,12 @@ svg.logo {
   border-radius: 2px;
   background: var(--accent);
 }
+.side-project-group.drop-after::after,
+.sitem.drop-after::after {
+  top: auto;
+  bottom: -1px;
+}
+.side-project-group.dragging,
 .sitem.dragging {
   opacity: 0.4;
 }

@@ -1,4 +1,5 @@
 import { PSTAT, ROLES } from './constants.js';
+import { normalizeSidebarCategories } from './sidebar-project-order.js';
 
 // Save deliberate display and filter choices, not search text, drafts, or the current screen.
 const choices = {
@@ -41,6 +42,7 @@ export function workspaceUiPreferences(value) {
     expanded: booleanMap(value?.expanded),
     collapsedGroups: booleanMap(value?.collapsedGroups),
     collapsedCols: booleanMap(value?.collapsedCols),
+    sidebarCategoryOrder: normalizeSidebarCategories(value?.sidebarCategoryOrder),
   };
 }
 

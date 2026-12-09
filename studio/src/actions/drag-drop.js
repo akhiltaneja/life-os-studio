@@ -6,7 +6,7 @@ import { D, S, proj, save, sidebarProjectSiblings, task } from '../core/store.js
 import { mutate, toast } from '../ui/toast.js';
 import { fxSet, render } from '../shell/render.js';
 import { viewOf } from '../shell/view-engine.js';
-import { applyPatch, colTasks, handleFiles, updateTask } from './actions.js';
+import { applyPatch, colTasks, handleFiles, moveSidebarCategory, moveSidebarProject, updateTask } from './actions.js';
 
 export let DRAG = null;
 export function clearDropMarks() {
@@ -19,8 +19,9 @@ document.addEventListener('dragstart', e => {
   const card = e.target.closest?.('[data-drag-card]'),
     row = e.target.closest?.('[data-drag-row]'),
     cal = e.target.closest?.('[data-drag-cal]'),
-    sp = e.target.closest?.('[data-drag-proj]');
-  const el = card || row || cal || sp;
+    sp = e.target.closest?.('[data-drag-proj]'),
+    category = e.target.closest?.('[data-drag-category]');
+  const el = card || row || cal || sp || category;
   if (!el) return;
   DRAG = card
     ? { type: 'card', id: card.dataset.dragCard }
@@ -28,14 +29,16 @@ document.addEventListener('dragstart', e => {
       ? { type: 'row', id: row.dataset.dragRow }
       : cal
         ? { type: 'cal', id: cal.dataset.dragCal }
-        : { type: 'proj', id: sp.dataset.dragProj, siblings: new Set(sidebarProjectSiblings(sp.dataset.dragProj).map(p => p.id)) };
+        : sp
+          ? { type: 'proj', id: sp.dataset.dragProj, siblings: new Set(sidebarProjectSiblings(sp.dataset.dragProj).map(p => p.id)) }
+          : { type: 'sidebarCategory', id: category.dataset.dragCategory };
   e.dataTransfer.effectAllowed = 'move';
   try {
     e.dataTransfer.setData('text/plain', DRAG.id);
   } catch {
     /* not supported here; safe to skip */
   }
-  const vis = row ? row.closest('.trow') : el;
+  const vis = row ? row.closest('.trow') : category ? category.closest('.side-project-group') : el;
   if (row)
     try {
       e.dataTransfer.setDragImage(vis, 20, 18);
@@ -49,6 +52,15 @@ document.addEventListener('dragend', () => {
   DRAG = null;
   clearDropMarks();
 });
+function sidebarDrop(e, drag) {
+  const isProject = drag.type === 'proj';
+  const target = e.target.closest?.(isProject ? '[data-proj-drop]' : '[data-category-drop]');
+  const key = target?.dataset[isProject ? 'projDrop' : 'categoryDrop'];
+  if (!key || key === drag.id || (isProject && !drag.siblings.has(key))) return null;
+  const header = target.firstElementChild;
+  const { top, height } = header.getBoundingClientRect();
+  return { key, hint: isProject ? header : target, after: e.clientY >= top + height / 2 };
+}
 document.addEventListener('dragover', e => {
   const hasFiles = e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
   if (hasFiles) {
@@ -103,14 +115,12 @@ document.addEventListener('dragover', e => {
     $$('.over').forEach(x => x !== day && x.classList.remove('over'));
     day.classList.add('over');
     DRAG.day = day.dataset.dropDay;
-  } else if (DRAG.type === 'proj') {
-    const it = e.target.closest('[data-proj-drop]');
-    $$('.drop-before').forEach(x => x.classList.remove('drop-before'));
-    DRAG.before = null;
-    if (!it || it.dataset.projDrop === DRAG.id || !DRAG.siblings.has(it.dataset.projDrop)) return;
+  } else if (DRAG.type === 'proj' || DRAG.type === 'sidebarCategory') {
+    const drop = sidebarDrop(e, DRAG);
+    $$('#side-projects .drop-before, #side-projects .drop-after').forEach(x => x.classList.remove('drop-before', 'drop-after'));
+    if (!drop) return;
     e.preventDefault();
-    it.querySelector('.sitem')?.classList.add('drop-before');
-    DRAG.before = it.dataset.projDrop;
+    drop.hint.classList.add(drop.after ? 'drop-after' : 'drop-before');
   }
 });
 document.addEventListener('dragleave', e => {
@@ -194,12 +204,11 @@ document.addEventListener('drop', e => {
     fxSet({ moved: t.id });
     updateTask(t.id, { due: d.day, ...(len != null ? { start: iso(addD(parse(d.day), -len)) } : {}) });
     toast(`Rescheduled “${t.title}” to ${fmtDate(d.day)}`, { ms: 2200 });
-  } else if (d.type === 'proj' && d.before && e.target.closest('[data-proj-drop]')?.dataset.projDrop === d.before) {
-    const o = D().projOrder.filter(x => x !== d.id);
-    o.splice(o.indexOf(d.before), 0, d.id);
-    D().projOrder = o;
-    save();
-    render();
+  } else if (d.type === 'proj' || d.type === 'sidebarCategory') {
+    const drop = sidebarDrop(e, d);
+    if (!drop) return;
+    const move = d.type === 'proj' ? moveSidebarProject : moveSidebarCategory;
+    move(d.id, drop.key, drop.after);
   }
 });
 
