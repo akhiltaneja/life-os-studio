@@ -295,7 +295,7 @@ async function showPage(ctx) {
     const recovery = element('div', { className: 'studio-pages-tools' });
     const pin = button(row.pinned ? 'Unpin' : 'Pin', () => change(draft, { pinned: !effective(draft).pinned }, true));
     const archive = button(row.archived ? 'Restore page' : 'Archive', async () => {
-      if (!row.archived && !window.confirm('Archive this page? Its contents and files will be kept.')) return;
+      if (!row.archived && !window.confirm('Archive this page? Its contents and files will be kept, but any published link will stop working.')) return;
       await change(draft, { archived: !row.archived }, true);
       if (!draft.error && mounted === ctx) go('pages');
     });
@@ -307,11 +307,24 @@ async function showPage(ctx) {
     const toolbar = element('div', { className: 'studio-pages-tools' });
     const surface = element('div', { className: 'studio-pages-editor' });
     const subpages = element('div', { className: 'studio-page-children' });
+    const share = button('Share', async () => {
+      const { openPageShare } = await import('./pages-share.js');
+      if (mounted !== ctx || document.querySelector('.studio-page-share-dialog[open]')) return;
+      await openPageShare(id, async () => {
+        await flush(draft);
+        if (draft.pending || draft.busy || draft.error) throw Error('Save your changes before publishing.');
+        const page = await api('GET', id);
+        if (page.archived) throw Error('Restore this page before publishing.');
+        return page;
+      });
+    });
+    share.hidden = row.archived;
     const existing = element(
       'nav',
       { className: 'studio-pages-actions', ariaLabel: 'Page actions' },
       button('← All pages', () => go('pages'), 'btn btn-ghost'),
       status,
+      share,
       pin,
       archive,
     );

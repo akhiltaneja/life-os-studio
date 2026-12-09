@@ -63,8 +63,19 @@ import { initialRoute, render, go } from './shell/render.js';
 window.addEventListener('pageshow', event => {
   if (event.persisted) location.reload();
 });
+const isSharedRoute = () => location.hash.startsWith('#share/');
+const showingShared = isSharedRoute();
+window.addEventListener('hashchange', () => {
+  if (isSharedRoute() || showingShared) location.reload();
+});
 
 (async function init() {
+  if (showingShared) {
+    S.ui.landing = true;
+    const { showSharedPage } = await import('./features/pages-public.js');
+    await showSharedPage(location.hash);
+    return;
+  }
   const session = await openStoredWorkspace();
   if (!session.signedIn) {
     showLanding(session.message);
