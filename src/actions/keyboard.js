@@ -15,6 +15,19 @@ document.addEventListener('keydown', e => {
   const t = e.target;
   const typing = t.matches?.('input, textarea, select, [contenteditable="true"]');
   const pl = S.ui.palette;
+  if (!pl && !S.ui.pop && !S.ui.modals.length && e.altKey && !mod && !e.shiftKey && ['ArrowUp', 'ArrowDown'].includes(e.key)) {
+    const direction = e.key === 'ArrowUp' ? -1 : 1;
+    if (t.matches?.('[data-pop="sidebarCategory"]')) {
+      e.preventDefault();
+      A.categoryOrderMove({ dataset: { id: t.dataset.id, v: direction } });
+      return;
+    }
+    if (t.matches?.('[data-drag-proj]')) {
+      e.preventDefault();
+      A._projMove(t, direction);
+      return;
+    }
+  }
   if (mod && e.key.toLowerCase() === 'k') {
     e.preventDefault();
     pl ? A.closePalette() : A.openPalette();

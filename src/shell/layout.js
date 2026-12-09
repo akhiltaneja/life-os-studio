@@ -25,6 +25,7 @@ import { pageSettings } from '../pages/settings.js';
 import { pageStates, pageSystem } from '../pages/design-system.js';
 import { pageArchive } from '../features/archive.js';
 import { pagesEnabled, pagesMarkup } from '../features/pages.js';
+import { sidebarCategoryKey } from '../core/sidebar-project-order.js';
 
 export function renderShell() {
   const u = S.ui;
@@ -116,12 +117,17 @@ export function renderSidebar() {
       <div class="sgroup" id="side-projects">
         <div class="sgroup-h"><button type="button" class="side-projects-heading" data-a="go" data-r="projects">Projects</button><button class="ibtn ibtn-xs" data-a="newProject" data-tip="New project  P" aria-label="New project">${ic('plus', 14)}</button></div>
         ${sidebarProjectGroups()
-          .map(
-            ({ title, projects, pinned }) => `<div class="side-project-group" role="group" aria-label="${esc(title)}">
-            <div class="side-project-category" aria-hidden="true">${pinned ? ic('pin', 11) : ''}<span class="trunc" title="${esc(title)}">${esc(title)}</span></div>
-            ${projects.map(p => sidebarProject(p, u, inProj)).join('')}
-          </div>`,
-          )
+          .map(group => {
+            const { title, projects, pinned } = group;
+            const key = esc(sidebarCategoryKey(group) ?? '');
+            return `<div class="side-project-group" ${pinned ? '' : `data-category-drop="${key}"`} role="group" aria-label="${esc(title)}">
+                <div class="side-project-category" ${pinned ? '' : `draggable="true" data-drag-category="${key}"`}>
+                  ${pinned ? ic('pin', 11) : ''}<span class="trunc" title="${esc(title)}">${esc(title)}</span>
+                  ${pinned ? '' : `<button type="button" class="ibtn ibtn-xs side-order-handle" data-a="pop" data-pop="sidebarCategory" data-id="${key}" aria-haspopup="menu" aria-label="Reorder ${esc(title)}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" title="Drag to reorder, or open move options">${ic('grip-vertical', 13)}</button>`}
+                </div>
+                ${projects.map(p => sidebarProject(p, u, inProj)).join('')}
+              </div>`;
+          })
           .join('')}
         ${sItem('archive', 'Archive', 'archive', { ct: D().tasks.filter(t => t.archived).length + D().projects.filter(p => p.archived).length || '' })}
       </div>
@@ -154,7 +160,7 @@ function sidebarProject(p, u, inProj) {
   const open = !!u.expanded[p.id];
   const on = inProj === p.id;
   return `<div class="sproj" data-proj-drop="${p.id}">
-            <div class="sitem ${on ? 'on' : ''}" draggable="true" data-drag-proj="${p.id}" data-a="go" data-r="project" data-id="${p.id}" data-ctx="project" role="link" tabindex="0" aria-label="${esc(p.name)}" ${on ? 'aria-current="page"' : ''} ${u.collapsed ? `data-tip="${esc(p.name)}" data-tip-pos="right"` : ''}>
+            <div class="sitem ${on ? 'on' : ''}" draggable="true" data-drag-proj="${p.id}" data-a="go" data-r="project" data-id="${p.id}" data-ctx="project" role="link" tabindex="0" aria-label="${esc(p.name)}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" ${on ? 'aria-current="page"' : ''} ${u.collapsed ? `data-tip="${esc(p.name)}" data-tip-pos="right"` : ''}>
               <span class="pico" style="--c:${pColor(p)}" data-a="toggleExpand" data-id="${p.id}" aria-label="Toggle sub-pages">${projectMark(p, 12)}</span>
               <span class="trunc">${esc(p.name)}</span>
               ${p.pinned ? `<span class="faint" title="Pinned">${ic('pin', 11)}</span>` : ''}
