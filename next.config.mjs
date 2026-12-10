@@ -21,6 +21,15 @@ const nextConfig = {
           { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
         ],
       },
+      // These tools render inside Studio on the same origin. Other pages and
+      // APIs keep the default DENY policy.
+      ...["/finance/:path*", "/coffee"].map(source => ({
+        source,
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+        ],
+      })),
     ];
   },
 };

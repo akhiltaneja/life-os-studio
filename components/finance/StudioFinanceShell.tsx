@@ -3,7 +3,8 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useTheme } from "next-themes";
 import {
   Activity,
   Bell,
@@ -40,6 +41,9 @@ import { STUDIO_HOME_URL, studioRouteUrl } from "@/lib/studio-navigation";
 import styles from "./StudioFinanceShell.module.css";
 
 const ToolSwitcher = dynamic(() => import("@/components/layout/ToolSwitcher"));
+const subscribeToFrame = () => () => {};
+const inFrame = () => window.parent !== window;
+const onServer = () => false;
 const groups: { label: string; items: [string, string, LucideIcon][] }[] = [
   {
     label: "Main",
@@ -156,6 +160,8 @@ function RailLinks({ close, coffee }: { close?: () => void; coffee: boolean }) {
 
 export function StudioFinanceShell({ children }: { children: ReactNode }) {
   const path = usePathname();
+  const embedded = useSyncExternalStore(subscribeToFrame, inFrame, onServer);
+  const { setTheme } = useTheme();
   const coffee = path === "/coffee";
   const [, , section = "overview", detail] = (
     path || "/finance/overview"
@@ -167,6 +173,21 @@ export function StudioFinanceShell({ children }: { children: ReactNode }) {
   const [mobile, setMobile] = useState(false);
   const [search, setSearch] = useState(false);
   useEffect(() => {
+    if (embedded) {
+      const receiveTheme = (event: MessageEvent) => {
+        if (event.origin === window.location.origin && event.source === window.parent &&
+          event.data?.type === "lifeos:tool-theme" && ["light", "dark", "system"].includes(event.data.theme)) {
+          setTheme(event.data.theme);
+        }
+      };
+      window.addEventListener("message", receiveTheme);
+      // In case the parent sent its theme before this layout hydrated.
+      try {
+        const initial = window.parent.document.documentElement.dataset.theme;
+        if (!initial || initial === "light" || initial === "dark") setTheme(initial || "system");
+      } catch { /* Ignore a cross-origin parent. */ }
+      return () => window.removeEventListener("message", receiveTheme);
+    }
     const shortcut = (event: KeyboardEvent) => {
       if (
         (event.metaKey || event.ctrlKey) &&
@@ -188,7 +209,7 @@ export function StudioFinanceShell({ children }: { children: ReactNode }) {
       cancelAnimationFrame(id);
       window.removeEventListener("keydown", shortcut);
     };
-  }, []);
+  }, [embedded, setTheme]);
   function toggleRail() {
     setCompact(!compact);
     try {
@@ -196,11 +217,11 @@ export function StudioFinanceShell({ children }: { children: ReactNode }) {
     } catch {}
   }
   return (
-    <div className={styles.shell} data-compact={compact}>
+    <div className={styles.shell} data-compact={compact} data-embedded={embedded}>
       <a href="#finance-content" className={styles.skip}>
         Skip to content
       </a>
-      <aside className={styles.rail}>
+      {!embedded && <aside className={styles.rail}>
         <div className={styles.brandRow}>
           <a href={STUDIO_HOME_URL} title="Life OS Studio" className={styles.brand}>
             <Layers aria-hidden />
@@ -216,9 +237,9 @@ export function StudioFinanceShell({ children }: { children: ReactNode }) {
           </button>
         </div>
         <RailLinks coffee={coffee} />
-      </aside>
+      </aside>}
       <div className={styles.workspace}>
-        <header className={styles.bar}>
+        {!embedded && <header className={styles.bar}>
           <Sheet open={mobile} onOpenChange={setMobile}>
             <SheetTrigger asChild>
               <button
@@ -262,7 +283,7 @@ export function StudioFinanceShell({ children }: { children: ReactNode }) {
             </button>
             <ThemeToggle />
           </div>
-        </header>
+        </header>}
         {!coffee && <nav aria-label="Finance sections" className={styles.tabs}>
           {sections.map(([key, name]) => (
             <Link
@@ -277,7 +298,7 @@ export function StudioFinanceShell({ children }: { children: ReactNode }) {
         <main id="finance-content" tabIndex={-1} className={styles.content}>
           {children}
         </main>
-        {search && (
+        {!embedded && search && (
           <ToolSwitcher
             groups={searchGroups}
             onClose={() => setSearch(false)}

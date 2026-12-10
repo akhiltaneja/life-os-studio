@@ -27,6 +27,7 @@ import { pageArchive } from '../features/archive.js';
 import { pagesEnabled, pagesMarkup } from '../features/pages.js';
 import { sidebarCategoryKey } from '../core/sidebar-project-order.js';
 import { SIDEBAR_SECTIONS, sidebarGroupId, sidebarSections } from '../core/sidebar-sections.js';
+import { toolFrameMarkup } from './tool-frame.js';
 
 export function renderShell() {
   const u = S.ui;
@@ -44,6 +45,8 @@ export function renderShell() {
 export function renderPage() {
   const r = S.ui.route;
   try {
+    const tool = toolFrameMarkup(r);
+    if (tool) return tool;
     if (pagesEnabled && (r === 'page' || r === 'pages')) return pagesMarkup();
     const P = {
       home: pageHome,
@@ -88,8 +91,7 @@ export function renderSidebar() {
   const inProj = u.route === 'project' ? u.params.id : null;
   const sectionTools = {
     projects: { head: '<button type="button" class="side-projects-heading" data-a="go" data-r="projects">Projects</button>', extra: '<button class="ibtn ibtn-xs" data-a="newProject" data-tip="New project  P" aria-label="New project">' + ic('plus', 14) + '</button>', body: () => projectSidebarBody(u, inProj, d) },
-    tools: { body: () => `<a class="sitem" aria-label="Finance" href="/finance/overview">${ic('wallet', 16)}<span class="trunc">Finance</span></a>
-        <a class="sitem" aria-label="Coffee tracker" href="/coffee">${ic('coffee', 16)}<span class="trunc">Coffee tracker</span></a>` },
+    tools: { body: () => sItem('finance', 'Finance', 'wallet') + sItem('coffee', 'Coffee tracker', 'coffee') },
     quick: { body: () => [
       sItem('home', 'Home', 'house'),
       sItem('inbox', 'Inbox', 'inbox', { ct: unreadInbox || '', dot: true }),

@@ -60,6 +60,7 @@ import { openSharedProject } from './features/project-share.js';
 import { S, D, task, proj, canSee } from './core/store.js';
 import { A } from './actions/actions.js';
 import { initialRoute, render, go } from './shell/render.js';
+import { isToolRoute } from './shell/tool-frame.js';
 
 window.addEventListener('pageshow', event => {
   if (event.persisted) location.reload();
@@ -68,7 +69,13 @@ window.addEventListener('pageshow', event => {
 (async function init() {
   if (await openSharedProject(location.hash)) return;
   window.addEventListener('hashchange', () => {
-    if (location.hash.startsWith('#shared-project?')) location.reload();
+    if (location.hash.startsWith('#shared-project?')) {
+      location.reload();
+      return;
+    }
+    if (S.ui.landing || S.ui.auth) return;
+    const { route, params } = initialRoute(location.hash);
+    if ((isToolRoute(route) || isToolRoute(S.ui.route)) && route !== S.ui.route) go(route, params, { back: true });
   });
   const session = await openStoredWorkspace();
   if (!session.signedIn) {

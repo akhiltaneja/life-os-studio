@@ -3,7 +3,10 @@
 Studio owns the only application repository and deployment. The existing Studio
 workspace UI lives in `studio/`; the Next.js build serves that UI at `/` and
 the existing Finance and Coffee screens at `/finance` and `/coffee`. Both
-build together. The sidebar never sends these tools to the old app.
+build together. The sidebar opens `/#finance` and `/#coffee` inside the
+signed-in Studio workspace, keeping its project list, preferences and account
+navigation. Finance's own section tabs remain in the main panel. The direct
+tool paths still work for existing bookmarks and public Coffee visitors.
 
 ## Data and access
 

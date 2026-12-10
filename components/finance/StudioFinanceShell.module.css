@@ -21,6 +21,9 @@
 .shell[data-compact="true"] {
   --rail-width: 56px;
 }
+.shell[data-embedded="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
 .rail {
   position: sticky;
   top: 0;

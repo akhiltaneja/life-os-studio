@@ -15,6 +15,7 @@ import { SET_NAV } from '../pages/settings.js';
 import { routeFromHash, routeHash } from './route-location.js';
 import { mountPages, pagesEnabled } from '../features/pages.js';
 import { mountProjectShare } from '../features/project-share.js';
+import { isToolRoute, updateStudioToolShell } from './tool-frame.js';
 
 export const ROUTE_NAMES = {
   home: 'Home',
@@ -37,6 +38,8 @@ export const ROUTE_NAMES = {
   system: 'Design system',
   states: 'System states',
   archive: 'Archive',
+  finance: 'Finance',
+  coffee: 'Coffee tracker',
 };
 export const ROUTE_ICONS = {
   home: 'house',
@@ -84,11 +87,17 @@ export function go(route, params = {}, opt = {}) {
   if (route === 'project' && !params.tab) params.tab = 'board';
   if (!opt.back) S.ui.history.push({ route: S.ui.route, params: S.ui.params });
   const same = S.ui.route === route && JSON.stringify(S.ui.params) === JSON.stringify(params);
+  const toolNavigation = isToolRoute(route) || isToolRoute(S.ui.route);
   S.ui.route = route;
   S.ui.params = params;
   if (!S.ui.landing) {
     const hash = routeHash(route, params);
-    if (location.hash !== hash) history.replaceState(history.state, '', hash);
+    if (location.hash !== hash) {
+      if (toolNavigation && !opt.back) {
+        if (!location.hash) history.replaceState(history.state, '', '#home');
+        history.pushState(history.state, '', hash);
+      } else history.replaceState(history.state, '', hash);
+    }
   }
   S.ui.mnav = false;
   S.ui.sel.clear();
@@ -181,7 +190,9 @@ export function render() {
     /* not supported here; safe to skip */
   }
   const keep = $$('[data-keep]').map(el => [el.dataset.keep, el.scrollTop, el.scrollLeft]);
-  $('#app').innerHTML = S.ui.auth ? renderAuth() : renderShell();
+  const app = $('#app');
+  if (!S.ui.auth && isToolRoute(S.ui.route)) updateStudioToolShell(app, renderShell(), S.ui.route, S.prefs.theme);
+  else app.innerHTML = S.ui.auth ? renderAuth() : renderShell();
   mountPages();
   $('#layer').innerHTML = renderLayer();
   mountProjectShare(S.ui.modals.at(-1));
