@@ -241,7 +241,13 @@ export function createBlockControls(surface, commands) {
             },
           ])
         : []),
-      ['Remove block', () => editor.chain().focus().deleteRange({ from: b.start, to: b.end }).run()],
+      [
+        'Remove block',
+        () => {
+          if (b.node.attrs.kind === 'table' && !window.confirm('Remove this table from the page?')) return;
+          editor.chain().focus().deleteRange({ from: b.start, to: b.end }).run();
+        },
+      ],
     ];
     mode = 'block';
     const rect = grip.getBoundingClientRect();

@@ -72,6 +72,7 @@ export function buildEditor(options) {
           dom.replaceChildren();
           const { kind } = current.attrs;
           const data = currentData();
+          dom.classList.toggle('studio-pages-table-block', kind === 'table');
           if (kind === 'project' || kind === 'page') {
             refButton = button('', () => (kind === 'project' ? options.openProject(data.id) : options.openPage(data.id)), 'studio-pages-choice');
             dom.append(refButton);
@@ -89,7 +90,18 @@ export function buildEditor(options) {
                 ),
               );
           } else if (kind === 'table') {
-            tableView(dom, data, setData, !row.archived, onError);
+            tableView(dom, data, setData, !row.archived, onError, {
+              remove,
+              duplicate: () => {
+                const position = getPos();
+                if (typeof position === 'number')
+                  editor
+                    .chain()
+                    .focus()
+                    .insertContentAt(position + current.nodeSize, current.toJSON())
+                    .run();
+              },
+            });
           } else if (kind === 'image' || kind === 'file') {
             if (kind === 'file') {
               dom.append(
@@ -188,7 +200,7 @@ export function buildEditor(options) {
               }
             }
           }
-          if (!row.archived) {
+          if (!row.archived && kind !== 'table') {
             const removeButton = button('×', remove, 'btn btn-ghost studio-pages-block-remove');
             removeButton.setAttribute('aria-label', 'Remove ' + kind + ' block');
             dom.append(removeButton);

@@ -75,6 +75,13 @@ const nodes = new Set([
 const kinds = new Set(['project', 'page', 'bookmark', 'image', 'file', 'table']);
 function validTable(t) {
   return (
+    (t?.presentation === undefined ||
+      (t.presentation &&
+        typeof t.presentation === 'object' &&
+        !Array.isArray(t.presentation) &&
+        Object.entries(t.presentation).every(
+          ([key, value]) => ['fit', 'headerRow', 'headerColumn', 'namedColumns'].includes(key) && typeof value === 'boolean',
+        ))) &&
     Array.isArray(t?.columns) &&
     t.columns.length > 0 &&
     t.columns.length <= 24 &&
