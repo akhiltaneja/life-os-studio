@@ -18,6 +18,9 @@ export const FILE_TYPES = [
 export const FILE_LIMIT = 15 * 1024 * 1024;
 export const titleValue = value => (typeof value === 'string' ? value.trim().slice(0, 160) : '') || 'Untitled';
 export const emptyDoc = () => ({ type: 'doc', content: [{ type: 'paragraph' }] });
+export function isBlankPageDoc(doc) {
+  return doc?.type === 'doc' && Array.isArray(doc.content) && doc.content.every(node => node.type === 'paragraph' && !node.content?.length);
+}
 export function webUrl(value) {
   if (typeof value !== 'string' || value.length > 2048) return null;
   try {

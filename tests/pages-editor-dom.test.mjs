@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { buildEditor } from '../studio/src/features/pages-editor.js';
-import { validDoc } from '../studio/src/features/pages-model.js';
+import { emptyDoc, isBlankPageDoc, validDoc } from '../studio/src/features/pages-model.js';
 
 test('the editor opens old mixed documents without rewriting the saved format', () => {
   const { window } = new JSDOM('<div id="editor"></div><div id="upload"></div>', { pretendToBeVisual: true });
@@ -53,6 +53,17 @@ test('the editor opens old mixed documents without rewriting the saved format', 
     assert.equal(document.querySelector('a[href="https://example.com/"] strong').textContent, 'Notes');
     assert.match(document.querySelector('section button.studio-pages-choice').textContent, /Example project/);
     assert.deepEqual(changes, []);
+    editor.destroy();
+    editor = buildEditor({
+      surface: document.querySelector('#editor'),
+      toolbar: document.querySelector('#upload'),
+      row: { doc: emptyDoc(), archived: false },
+      onChange: next => changes.push(next),
+    });
+    assert.equal(isBlankPageDoc(editor.getJSON()), true);
+    editor.startWith('To-do list');
+    assert.equal(editor.getJSON().content[0].type, 'taskList');
+    assert.equal(isBlankPageDoc(changes.at(-1)), false);
   } finally {
     editor?.destroy();
     window.close();

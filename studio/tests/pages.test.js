@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { env } from 'node:process';
 import handler from '../api/pages.js';
-import { emptyDoc, acceptsCell, resizeTableColumn, validDoc, webUrl } from '../src/features/pages-model.js';
+import { emptyDoc, acceptsCell, isBlankPageDoc, resizeTableColumn, validDoc, webUrl } from '../src/features/pages-model.js';
 import { routeFromHash, routeHash } from '../src/shell/route-location.js';
 
 const id = '44a0da93-4d68-4c03-98c9-69979cbb2776';
@@ -11,6 +11,12 @@ const asset = '4b4f37f9-65a7-4ae6-866a-d80ab8ce5dbb';
 test('page deep links roundtrip without changing project route URLs', () => {
   assert.deepEqual(routeFromHash(routeHash('page', { id, tab: 'board' })), { route: 'page', params: { id } });
   assert.equal(routeHash('project', { id: 'codex-life-os', tab: 'board' }), '#project?id=codex-life-os&tab=board');
+});
+test('starter suggestions appear for blank content, not for saved blocks or text', () => {
+  assert.equal(isBlankPageDoc({ ...emptyDoc(), studio: { icon: { type: 'emoji', value: '📄' } } }), true);
+  assert.equal(isBlankPageDoc({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello' }] }] }), false);
+  assert.equal(isBlankPageDoc({ type: 'doc', content: [{ type: 'studioBlock', attrs: { kind: 'file' } }] }), false);
+  assert.equal(isBlankPageDoc({ type: 'doc', content: [{ type: 'taskList', content: [] }] }), false);
 });
 test('typed tables keep values when a column conversion would lose data', () => {
   const table = { columns: [{ name: 'Cost', type: 'Text', width: 180, options: [] }], rows: [['0'], [''], ['Not known']] };

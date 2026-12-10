@@ -94,7 +94,7 @@ export function createBlockControls(surface, commands) {
     item[1]();
   }
   function update() {
-    if (!editor || editor.isDestroyed || editor.view.composing || !editor.isEditable || ['block', 'link', 'format'].includes(mode)) return;
+    if (!editor || editor.isDestroyed || editor.view.composing || !editor.isEditable || ['block', 'link', 'format', 'insert'].includes(mode)) return;
     const { selection } = editor.state;
     const { $from, empty, from } = selection;
     if (!empty) {
@@ -293,11 +293,17 @@ export function createBlockControls(surface, commands) {
     },
     update(event) {
       if (mode === 'format' && event?.transaction?.selectionSet) hide();
-      if ((mode === 'block' || mode === 'link') && event?.transaction?.docChanged) hide();
+      if (['block', 'link', 'insert'].includes(mode) && event?.transaction?.docChanged) hide();
       update();
       selectionGutter();
     },
     keydown,
+    openInsert() {
+      if (!editor?.isEditable) return;
+      const rect = editor.view.coordsAtPos(editor.state.selection.from);
+      mode = 'insert';
+      paint('Insert a block', commands, rect.left, rect.top, rect.bottom + 4, 'starter-insert');
+    },
     bookmark(rect, convert) {
       mode = 'link';
       paint(

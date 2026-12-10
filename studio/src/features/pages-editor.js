@@ -350,6 +350,19 @@ export function buildEditor(options) {
   controls?.connect(editor);
   return {
     focus: () => editor.commands.focus('start'),
+    startWith(command) {
+      if (!editor.isEditable || disposed) return;
+      if (command === 'more') {
+        editor.chain().setTextSelection(1).focus().run();
+        controls?.openInsert();
+        return;
+      }
+      const item = commands.find(([label]) => label === command);
+      if (item) {
+        editor.chain().setTextSelection(1).focus().run();
+        item[1]();
+      }
+    },
     getJSON: () => editor.getJSON(),
     refreshReferences: () => references.forEach(refresh => refresh()),
     destroy: () => {

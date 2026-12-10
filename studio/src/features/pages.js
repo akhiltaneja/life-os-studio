@@ -5,7 +5,7 @@ import { esc } from '../core/utils.js';
 import { ic } from '../core/icons.js';
 import { toast } from '../ui/toast.js';
 import { studioSessionRequest, waitForProjectSync } from './private-workspace.js';
-import { FILE_LIMIT, FILE_TYPES, IMAGE_TYPES, titleValue, UUID } from './pages-model.js';
+import { FILE_LIMIT, FILE_TYPES, IMAGE_TYPES, isBlankPageDoc, titleValue, UUID } from './pages-model.js';
 import { button, element, pagesDialog } from './pages-ui.js';
 import { appearanceOf, pageSidebarOrder, suggestedCover } from './page-appearance.js';
 import { galleryCover, pageIconMarkup, showPageCoverPicker, showPageIconPicker, showPageMenu } from './page-appearance-ui.js';
@@ -570,7 +570,13 @@ async function showPage(ctx) {
     const row = effective(draft);
     const { buildEditor } = await import('./pages-editor.js');
     if (mounted !== ctx) return;
-    const title = element('input', { className: 'studio-page-title', value: row.title, maxLength: 160, readOnly: row.archived });
+    const title = element('input', {
+      className: 'studio-page-title',
+      value: row.title === 'Untitled' && !row.archived ? '' : row.title,
+      placeholder: 'New page',
+      maxLength: 160,
+      readOnly: row.archived,
+    });
     title.setAttribute('aria-label', 'Page title');
     title.oncontextmenu = event => {
       event.preventDefault();
@@ -593,7 +599,7 @@ async function showPage(ctx) {
     if (row.archived) pin.hidden = true;
     title.oninput = () => change(draft, { title: titleValue(title.value) });
     title.onblur = () => {
-      title.value = titleValue(title.value);
+      title.value = title.value.trim();
     };
     const toolbar = element('div', { className: 'studio-pages-tools' });
     toolbar.setAttribute('role', 'status');
@@ -667,7 +673,10 @@ async function showPage(ctx) {
       }
       appearance.replaceChildren(...(cover ? [image] : []), ...(iconControl ? [iconControl] : []), controls);
     }
-    host.replaceChildren(existing, appearance, title, toolbar, detail, recovery, surface, subpages);
+    const starters = element('section', { className: 'studio-page-starters', ariaLabel: 'Get started with' });
+    const starterItems = element('div', { className: 'studio-page-starter-items' });
+    starters.append(element('p', { textContent: 'Get started with' }), starterItems);
+    host.replaceChildren(existing, appearance, title, toolbar, detail, recovery, surface, subpages, starters);
     const drawChildren = rows => {
       const children = rows.filter(item => item.parent_id === id && !item.archived);
       subpages.replaceChildren(
@@ -711,6 +720,26 @@ async function showPage(ctx) {
       IMAGE_TYPES,
     });
     ctx.editor = editor;
+    for (const [command, label, icon] of [
+      ['To-do list', 'To-do list', 'list-checks'],
+      ['Table', 'Table', 'table'],
+      ['Image', 'Image', 'image'],
+      ['Project', 'Project link', 'folder'],
+      ['Web bookmark', 'Bookmark', 'bookmark'],
+      ['more', 'More blocks', 'ellipsis'],
+    ]) {
+      const starter = button(
+        '',
+        () => {
+          if (isBlankPageDoc(editor.getJSON())) editor.startWith(command);
+        },
+        'studio-page-starter',
+      );
+      starter.innerHTML = ic(icon, 15);
+      if (command === 'more') starter.setAttribute('aria-label', label);
+      else starter.append(element('span', { textContent: label }));
+      starterItems.append(starter);
+    }
     title.addEventListener('keydown', event => {
       if (event.key !== 'Enter' || event.isComposing || row.archived) return;
       event.preventDefault();
@@ -724,6 +753,9 @@ async function showPage(ctx) {
     ctx.export = () => ({ title: titleValue(title.value), doc: withPageDoc(draft, editor.getJSON()) });
     ctx.update = () => {
       const state = effective(draft);
+      const blank = !state.archived && isBlankPageDoc(state.doc);
+      host.classList.toggle('studio-page-blank', blank);
+      starters.hidden = !blank;
       updateAppearance();
       pin.textContent = state.pinned ? 'Unpin' : 'Pin';
       archive.disabled = !!draft.busy || !!draft.error;
@@ -735,7 +767,9 @@ async function showPage(ctx) {
           ? 'Saving…'
           : row.archived
             ? 'Archived'
-            : 'Saved';
+            : blank
+              ? ''
+              : 'Saved';
       if (draft.error && !recovery.childElementCount) {
         recovery.append(
           element('p', { textContent: draft.error.message }),
