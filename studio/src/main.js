@@ -56,7 +56,8 @@ import './actions/subtasks.js';
 import './actions/archive.js';
 import { openStoredWorkspace } from './features/private-workspace.js';
 import { showLanding } from './pages/landing.js';
-import { S, D } from './core/store.js';
+import { openSharedProject } from './features/project-share.js';
+import { S, D, task, proj, canSee } from './core/store.js';
 import { A } from './actions/actions.js';
 import { initialRoute, render, go } from './shell/render.js';
 
@@ -65,6 +66,10 @@ window.addEventListener('pageshow', event => {
 });
 
 (async function init() {
+  if (await openSharedProject(location.hash)) return;
+  window.addEventListener('hashchange', () => {
+    if (location.hash.startsWith('#shared-project?')) location.reload();
+  });
   const session = await openStoredWorkspace();
   if (!session.signedIn) {
     showLanding(session.message);
@@ -82,6 +87,13 @@ window.addEventListener('pageshow', event => {
   S.ui.route = route;
   S.ui.params = params;
   render();
+  if (route === 'project' && canSee(proj(params.id))) {
+    const linked = new URLSearchParams(location.hash.split('?')[1]);
+    const t = task(linked.get('task'));
+    if (t?.project === params.id && !t.archived) A.openTask({ dataset: { id: t.id } });
+    const f = D().files.find(item => item.id === linked.get('file') && item.project === params.id);
+    if (f) A.previewFile({ dataset: { id: f.id } });
+  }
 })();
 
 // Dev-only handle for debugging and screenshot tooling; stripped from production builds.

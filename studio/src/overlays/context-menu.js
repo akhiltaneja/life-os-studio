@@ -37,9 +37,8 @@ export function ctxMenu(p) {
       I('openProject', 'arrow-up-right', 'Open') +
       I('toggleFavProj', 'star', pr.fav ? 'Remove from favorites' : 'Add to favorites') +
       I('togglePinProj', 'pin', pr.pinned ? 'Unpin project' : 'Pin project') +
-      I('editProject', 'pencil', 'Rename & edit') +
-      I('share', 'share-2', 'Share') +
-      I('copyLink', 'link', 'Copy link') +
+      I('editProject', 'settings', 'Project settings') +
+      (!pr.archived ? I('share', 'share-2', 'Share') + I('copyProjectShare', 'link', 'Copy link') : '') +
       I('dupProject', 'copy', 'Duplicate') +
       (siblings.length > 1 ? sep : '') +
       (index > 0 ? I('projUp', 'arrow-up', 'Move up in sidebar') : '') +

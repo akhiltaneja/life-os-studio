@@ -1,7 +1,8 @@
 import workspace from '../../../studio/api/workspace.js';
 import pages from '../../../studio/api/pages.js';
+import projectShare from '../../../studio/api/project-share.js';
 
-const handlers = new Map([['workspace', workspace], ['pages', pages]]);
+const handlers = new Map([['workspace', workspace], ['pages', pages], ['project-share', projectShare]]);
 
 async function handle(request, context) {
   const { studioEndpoint } = await context.params;

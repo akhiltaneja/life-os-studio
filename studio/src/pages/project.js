@@ -63,8 +63,8 @@ export function pageProject() {
         <div class="row" style="gap:4px">
           <button class="ibtn ibtn-sm" data-a="togglePinProj" data-id="${p.id}" data-tip="${p.pinned ? 'Unpin project' : 'Pin project'}" aria-label="${p.pinned ? 'Unpin project' : 'Pin project'}" aria-pressed="${!!p.pinned}" style="${p.pinned ? 'color:var(--accent)' : ''}">${ic('pin', 15)}</button>
           <button class="ibtn ibtn-sm" data-a="toggleFavProj" data-id="${p.id}" data-tip="${p.fav ? 'Remove from favorites' : 'Add to favorites'}" aria-pressed="${!!p.fav}" aria-label="Favorite" style="${p.fav ? 'color:var(--amber)' : ''}">${ic('star', 15)}</button>
-          <button class="ibtn ibtn-sm" data-a="editProject" data-id="${p.id}" data-tip="Project settings" aria-label="Project settings">${ic('settings', 15)}</button>
-          <button class="ibtn ibtn-sm" data-a="ctxBtn" data-ctx="project" data-id="${p.id}" aria-label="More">${ic('ellipsis', 15)}</button>
+          <button class="btn btn-secondary btn-sm project-share-button" data-a="share" data-id="${p.id}" aria-haspopup="dialog">${ic('share-2', 14)}Share</button>
+          <button class="ibtn ibtn-sm" data-a="ctxBtn" data-ctx="project" data-id="${p.id}" aria-label="More project actions" aria-haspopup="menu">${ic('ellipsis', 15)}</button>
         </div>
       </div>
       <nav class="tabs" aria-label="Project views">
