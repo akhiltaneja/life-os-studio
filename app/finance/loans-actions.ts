@@ -4,6 +4,9 @@ import { requireStudioOwner } from "@/lib/studio-owner";
 import { toolsClient } from "@/lib/tools-data";
 import crypto from "crypto";
 
+const loanFields = "id,name,provider,total_amount,interest_rate,tenure_months,start_date,end_date,emi_amount,due_day_of_month,status";
+const paymentFields = "id,loan_id,payment_date,amount,principal_amount,interest_amount,status";
+
 export type FinanceLoan = {
   id: string;
   name: string;
@@ -30,14 +33,14 @@ export type FinanceLoanPayment = {
 
 export async function getActiveLoans() {
   const { client } = await loanClient();
-  const { data, error } = await client.from("finance_loans").select("*").eq("status", "active");
+  const { data, error } = await client.from("finance_loans").select(loanFields).eq("status", "active");
   if (error) throw new Error("Loan records could not be loaded.");
   return data as FinanceLoan[];
 }
 
 export async function getLoanPayments(loanId: string) {
   const { client } = await loanClient();
-  const { data, error } = await client.from("finance_loan_payments").select("*").eq("loan_id", loanId).order("payment_date", { ascending: false });
+  const { data, error } = await client.from("finance_loan_payments").select(paymentFields).eq("loan_id", loanId).order("payment_date", { ascending: false });
   if (error) throw new Error("Loan payments could not be loaded.");
   return data as FinanceLoanPayment[];
 }
@@ -56,7 +59,7 @@ export async function markLoanPaid(loanId: string, amount: number, date: string)
 
 export async function getLoanById(loanId: string) {
   const { client } = await loanClient();
-  const { data, error } = await client.from("finance_loans").select("*").eq("id", loanId).maybeSingle();
+  const { data, error } = await client.from("finance_loans").select(loanFields).eq("id", loanId).maybeSingle();
   if (error) throw new Error("Loan details could not be loaded.");
   return data as FinanceLoan | null;
 }
