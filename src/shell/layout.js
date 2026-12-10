@@ -25,6 +25,7 @@ import { pageSettings } from '../pages/settings.js';
 import { pageStates, pageSystem } from '../pages/design-system.js';
 import { pageArchive } from '../features/archive.js';
 import { pagesEnabled, pagesMarkup } from '../features/pages.js';
+import { studioToolMarkup } from '../pages/studio-tools.js';
 
 export function renderShell() {
   const u = S.ui;
@@ -42,6 +43,7 @@ export function renderShell() {
 export function renderPage() {
   const r = S.ui.route;
   try {
+    if (r === 'finance' || r === 'coffee') return studioToolMarkup(r);
     if (pagesEnabled && (r === 'page' || r === 'pages')) return pagesMarkup();
     const P = {
       home: pageHome,
@@ -131,15 +133,11 @@ export function renderSidebar() {
           .map(t => sItem('team', t.name, t.icon, { id: t.id }))
           .join('')}
       </div>
-      ${
-        d.imports?.includes('codex-history-curated-v1')
-          ? `<div class="sgroup">
+      <div class="sgroup">
         <div class="sgroup-h">Life OS</div>
-        <a class="sitem" aria-label="Finance" href="https://life-os-smoky-psi.vercel.app/finance/overview">${ic('wallet', 16)}<span class="trunc">Finance</span></a>
-        <a class="sitem" aria-label="Coffee tracker" href="https://life-os-smoky-psi.vercel.app/coffee">${ic('coffee', 16)}<span class="trunc">Coffee tracker</span></a>
-      </div>`
-          : ''
-      }
+        ${sItem('finance', 'Finance', 'wallet')}
+        ${sItem('coffee', 'Coffee tracker', 'coffee')}
+      </div>
     </div>
     <div class="side-bot">
       <button class="sitem" data-a="studioAccount" aria-label="Workspace account">${ic('cloud', 16)}<span class="trunc" id="studio-sync">${esc(S.ui.studioStatus || 'Your workspace')}</span></button>

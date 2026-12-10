@@ -1,0 +1,30 @@
+.studio-tool { max-width: 1120px; }
+.studio-tool-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+.studio-tool-bar input, .studio-tool-bar select { width: auto; max-width: 100%; }
+.studio-tool-original { margin-inline-start: auto; }
+.studio-tool-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,230px),1fr)); gap: 10px; }
+.studio-tool-grid article { min-width: 0; display: grid; align-content: start; gap: 5px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 12px; overflow-wrap: anywhere; }
+.studio-tool small, .studio-tool-count { display: block; color: var(--text-3); }
+.studio-tool-count { margin-top: 16px; }
+.studio-tool-group { margin: 18px 0; }
+.studio-tool-group h2, .studio-tool-section { font-size: var(--fs-md); margin: 0 0 8px; }
+.studio-tool-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px 14px; padding: 11px 8px; align-items: start; border-block-end: 1px solid var(--divider); overflow-wrap: anywhere; }
+.studio-tx { grid-template-columns: minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); }
+.studio-tool-amount { text-align: end; font-variant-numeric: tabular-nums; }
+.studio-income { color: var(--green); }
+.studio-tool-grid .studio-equipment { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 12px; }
+.studio-coffee-photo { display: grid; place-items: center; border: 0; padding: 0; background: var(--surface-2); height: 150px; width: 100%; border-radius: var(--r-sm); overflow: hidden; }
+button.studio-coffee-photo { cursor: zoom-in; }
+.studio-equipment .studio-coffee-photo { height: 80px; }
+.studio-coffee-photo img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.studio-coffee-grid { grid-template-columns: repeat(auto-fill,minmax(min(100%,220px),1fr)); }
+.studio-coffee-grid footer { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+.studio-tool-lightbox { margin: auto; max-width: 90vw; max-height: 90vh; padding: 12px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); }
+.studio-tool-lightbox::backdrop { background: #0009; }
+.studio-tool-lightbox img { display: block; max-width: 100%; max-height: 75vh; object-fit: contain; }
+.studio-tool-lightbox form { text-align: end; margin-bottom: 6px; }
+@media(max-width:650px) {
+  .studio-tx { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .studio-tx > span { color: var(--text-3); font-size: var(--fs-xs); }
+  .studio-tx > span:last-child { text-align: end; }
+}

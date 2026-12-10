@@ -14,6 +14,7 @@ import { renderAuth } from '../pages/auth.js';
 import { SET_NAV } from '../pages/settings.js';
 import { routeFromHash, routeHash } from './route-location.js';
 import { mountPages, pagesEnabled } from '../features/pages.js';
+import { mountStudioTools } from '../pages/studio-tools.js';
 
 export const ROUTE_NAMES = {
   home: 'Home',
@@ -33,6 +34,8 @@ export const ROUTE_NAMES = {
   team: 'Team',
   activity: 'Activity',
   settings: 'Settings',
+  finance: 'Finance',
+  coffee: 'Coffee tracker',
   system: 'Design system',
   states: 'System states',
   archive: 'Archive',
@@ -53,6 +56,8 @@ export const ROUTE_ICONS = {
   activity: 'activity',
   teams: 'users',
   settings: 'settings',
+  finance: 'wallet',
+  coffee: 'coffee',
   system: 'component',
   states: 'layers',
   archive: 'archive',
@@ -182,6 +187,7 @@ export function render() {
   const keep = $$('[data-keep]').map(el => [el.dataset.keep, el.scrollTop, el.scrollLeft]);
   $('#app').innerHTML = S.ui.auth ? renderAuth() : renderShell();
   mountPages();
+  mountStudioTools();
   $('#layer').innerHTML = renderLayer();
   makeFocusable();
   keep.forEach(([k, t, l]) => {

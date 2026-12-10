@@ -13,6 +13,7 @@
 @import './overlays.css';
 @import './states.css';
 @import './pages/settings.css';
+@import './pages/studio-tools.css';
 @import './pages/auth.css';
 @import './pages/landing.css';
 @import './motion.css';
