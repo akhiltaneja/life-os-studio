@@ -131,15 +131,11 @@ export function renderSidebar() {
           .map(t => sItem('team', t.name, t.icon, { id: t.id }))
           .join('')}
       </div>
-      ${
-        d.imports?.includes('codex-history-curated-v1')
-          ? `<div class="sgroup">
+      <div class="sgroup">
         <div class="sgroup-h">Life OS</div>
-        <a class="sitem" aria-label="Finance" href="https://life-os-smoky-psi.vercel.app/finance/overview">${ic('wallet', 16)}<span class="trunc">Finance</span></a>
-        <a class="sitem" aria-label="Coffee tracker" href="https://life-os-smoky-psi.vercel.app/coffee">${ic('coffee', 16)}<span class="trunc">Coffee tracker</span></a>
-      </div>`
-          : ''
-      }
+        <a class="sitem" aria-label="Finance" href="/finance/overview">${ic('wallet', 16)}<span class="trunc">Finance</span></a>
+        <a class="sitem" aria-label="Coffee tracker" href="/coffee">${ic('coffee', 16)}<span class="trunc">Coffee tracker</span></a>
+      </div>
     </div>
     <div class="side-bot">
       <button class="sitem" data-a="studioAccount" aria-label="Workspace account">${ic('cloud', 16)}<span class="trunc" id="studio-sync">${esc(S.ui.studioStatus || 'Your workspace')}</span></button>

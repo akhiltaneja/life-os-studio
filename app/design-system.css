@@ -1,0 +1,209 @@
+@import "tailwindcss";
+@plugin "tailwindcss-animate";
+
+/* Shared Life OS typography, surfaces, and semantic colors. */
+@utility text-muted {
+  color: var(--fg-muted) !important;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: var(--life-sans, Geist), system-ui, sans-serif;
+  --font-mono: var(--life-mono), ui-monospace, monospace;
+  --font-heading: var(--font-sans);
+  --color-bg: var(--bg);
+  --color-bg-secondary: var(--bg-secondary);
+  --color-panel: var(--panel);
+
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+
+  --color-green: var(--green);
+  --color-red: var(--red);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-border-light: var(--border-light);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-card: var(--card);
+  --color-card-hover: var(--card-hover);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --radius-lg: var(--radius);
+  --radius-xl: var(--surface-radius);
+  --radius-2xl: var(--surface-radius);
+  --radius-md: calc(var(--radius) - 3px);
+  --radius-sm: calc(var(--radius) - 5px);
+}
+
+:root {
+  color-scheme: light;
+  --bg: #fbfaf8;
+  --bg-secondary: #f4f3f0;
+  --panel: var(--bg-secondary);
+  --fg: #1d1c1a;
+  --fg-muted: #655f57;
+  --label: #6a6a66;
+  --card: #fff;
+  --card-hover: var(--bg-secondary);
+  --border: #dfdcd5;
+  --border-light: #e9e7e2;
+  --green: #236341;
+  --red: #a92626;
+  --positive-surface: #edf5ee;
+  --negative-surface: #fff0ee;
+  --segment: #e8e8e3;
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --card-foreground: var(--fg);
+  --popover: var(--card);
+  --popover-foreground: var(--fg);
+  --primary: #4b5bd6;
+  --primary-foreground: #fff;
+  --secondary: var(--bg-secondary);
+  --secondary-foreground: var(--fg);
+  --muted: var(--bg-secondary);
+  --muted-foreground: var(--fg-muted);
+  --accent: var(--segment);
+  --accent-foreground: var(--fg);
+  --destructive: var(--red);
+  --destructive-foreground: var(--bg);
+  --input: var(--border);
+  --ring: #676764;
+  --chart-1: #252524;
+  --chart-2: #555653;
+  --chart-3: #72736e;
+  --chart-4: #96968e;
+  --chart-5: #b8b9b1;
+  --radius: 0.5rem;
+  --surface-radius: 0.625rem;
+  --page-title-size: clamp(1.375rem, 2vw, 1.5rem);
+}
+
+.dark {
+  color-scheme: dark;
+  --primary: #a5afff;
+  --primary-foreground: #171825;
+  --bg: #1a1a19;
+  --bg-secondary: #1c1c1a;
+  --fg: #f6f6f4;
+  --fg-muted: #b7b7b0;
+  --label: #a4a49d;
+  --card: #20201e;
+  --card-hover: #262624;
+  --border: #42423d;
+  --border-light: #33332f;
+  --segment: #30302d;
+  --green: #91cfaa;
+  --red: #ffaaa4;
+  --positive-surface: #20352a;
+  --negative-surface: #392422;
+  --ring: #a5a59e;
+  --chart-1: #f6f6f4;
+  --chart-2: #c9c9c3;
+  --chart-3: #a9aaa3;
+  --chart-4: #8d8d87;
+  --chart-5: #73736c;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+}
+
+body {
+  font-size: 13.5px;
+}
+
+.life-workspace h1 {
+  font-size: var(--page-title-size);
+  font-weight: 600;
+  letter-spacing: -0.027em;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.life-workspace :where(h2, h3) {
+  letter-spacing: -0.015em;
+}
+
+:where(a, button, summary):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.life-search {
+  background: var(--card);
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+}
+
+.life-search:focus-within {
+  border-color: var(--ring);
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.hidden-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hidden-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

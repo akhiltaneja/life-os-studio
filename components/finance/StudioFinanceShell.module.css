@@ -1,0 +1,233 @@
+.shell {
+  --rail-width: 252px;
+  --panel: #f4f3f0;
+  --border: #e9e7e2;
+  --fg-muted: #6b6760;
+  --studio-selected: #e9e7e2;
+  display: grid;
+  grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--life-sans), system-ui, sans-serif;
+}
+:global(.dark) .shell {
+  --panel: #151514;
+  --card: #1d1d1c;
+  --border: #2c2b29;
+  --fg-muted: #aaa69e;
+  --studio-selected: #2d2d2b;
+}
+.shell[data-compact="true"] {
+  --rail-width: 56px;
+}
+.rail {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: auto;
+  border-right: 1px solid var(--border);
+  background: var(--panel);
+  padding: 0 8px;
+}
+.brandRow,
+.bar {
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.brandRow {
+  padding: 0 4px;
+  justify-content: space-between;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.brand svg {
+  width: 22px;
+  height: 22px;
+  padding: 4px;
+  color: #fff;
+  background: #1d1c1a;
+  border-radius: 6px;
+}
+.toggle,
+.mobileMenu {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+.toggle:hover,
+.mobileMenu:hover,
+.links a:hover {
+  background: var(--studio-selected, var(--bg-secondary));
+  color: var(--fg);
+}
+.links {
+  display: grid;
+  gap: 14px;
+  padding-top: 8px;
+  padding-bottom: 16px;
+}
+.group {
+  display: grid;
+  gap: 1px;
+}
+.caption {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--fg-muted);
+  padding: 5px 8px;
+}
+.links a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 30px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--fg-muted);
+  text-decoration: none;
+}
+.links a svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  stroke-width: 1.65;
+}
+.links a[aria-current] {
+  background: var(--studio-selected, var(--bg-secondary));
+  color: var(--fg);
+  font-weight: 550;
+}
+.shell[data-compact="true"] .rail :is(.brand, .caption, a span) {
+  display: none;
+}
+.shell[data-compact="true"] .rail :is(.brandRow, a) {
+  justify-content: center;
+}
+.workspace {
+  min-width: 0;
+}
+.bar {
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+}
+.crumb {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--fg-muted);
+  font-size: 12px;
+}
+.crumb svg {
+  width: 12px;
+  height: 12px;
+}
+.crumb span,
+.crumb a:hover {
+  color: var(--fg);
+}
+.theme {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.mobileMenu {
+  display: none;
+}
+.tabs {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border);
+}
+.tabs a {
+  padding: 10px 0 8px;
+  font-size: 12.5px;
+  color: var(--fg-muted);
+  border-bottom: 2px solid transparent;
+}
+.tabs a:hover,
+.tabs a[aria-current] {
+  color: var(--fg);
+}
+.tabs a[aria-current] {
+  border-color: var(--primary);
+  font-weight: 550;
+}
+.content {
+  min-width: 0;
+  max-width: 1600px;
+  margin-inline: auto;
+  padding: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.content h1 {
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.content :is(h2, h3) {
+  font-weight: 600;
+  letter-spacing: -0.018em;
+}
+.content :global(.font-black) {
+  font-weight: 600;
+}
+.content :global([data-slot="card"]) {
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(28 25 20 / 4%);
+}
+.content :global([data-slot="button"]) {
+  border-radius: 6px;
+}
+.skip {
+  position: fixed;
+  inset: 6px auto auto 6px;
+  z-index: 100;
+  transform: translateY(-180%);
+  padding: 6px 12px;
+  background: var(--card);
+}
+.skip:focus {
+  transform: none;
+}
+@media (max-width: 767px) {
+  .shell {
+    display: block;
+  }
+  .rail {
+    display: none;
+  }
+  .mobileMenu {
+    display: grid;
+  }
+  .bar,
+  .tabs {
+    padding-inline: 14px;
+  }
+  .tabs {
+    gap: 0 12px;
+  }
+  .content {
+    padding: 18px 14px;
+  }
+}

@@ -6,3 +6,7 @@ __MACOSX/
 *.log
 .env*
 supabase/.temp/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+/public/studio/
