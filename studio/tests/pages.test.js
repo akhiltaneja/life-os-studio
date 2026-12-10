@@ -33,6 +33,7 @@ test('page API requires session, rejects cross-site writes, passes revision filt
       else env[key] = value;
   });
   let calls = 0;
+  const appearance = { icon: { type: 'emoji', value: '🚆' }, cover: { type: 'gallery', value: 'hills' } };
   t.mock.method(globalThis, 'fetch', async (uri, options) => {
     calls++;
     const url = new URL(uri);
@@ -46,10 +47,12 @@ test('page API requires session, rejects cross-site writes, passes revision filt
     }
     assert.equal(url.pathname, '/rest/v1/lifeos_studio_pages');
     if (token !== 'Bearer owner') return Response.json([]);
+    if (query.get('select') === 'appearance:doc->studio') return Response.json([{ appearance }]);
     if (options.method === 'PATCH') {
       assert.equal(query.get('id'), 'eq.' + id);
       if (query.get('revision') !== 'eq.4') return Response.json([]);
       assert.equal(JSON.parse(options.body).revision, 5);
+      assert.deepEqual(JSON.parse(options.body).doc.studio, appearance);
     }
     return Response.json([{ id, owner_id: owner, revision: 5, archived: false }]);
   });

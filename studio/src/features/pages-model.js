@@ -1,3 +1,5 @@
+import { validPageAppearance } from './page-appearance.js';
+
 export const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export const COLUMN_TYPES = ['Text', 'Number', 'Date', 'URL', 'Checkbox', 'Select'];
 export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -93,6 +95,7 @@ function validTable(t) {
 }
 export function validDoc(doc) {
   if (doc?.type !== 'doc' || !Array.isArray(doc.content) || new TextEncoder().encode(JSON.stringify(doc)).length > 700000) return false;
+  if (doc.studio !== undefined && !validPageAppearance(doc.studio)) return false;
   let count = 0;
   function check(node, depth) {
     if (++count > 15000 || depth > 50 || !nodes.has(node?.type)) return false;

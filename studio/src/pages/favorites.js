@@ -3,12 +3,14 @@ import { allTasks, canSee, visibleProjects } from '../core/store.js';
 import { empty } from '../ui/helpers.js';
 import { miniRow } from '../components/task-list.js';
 import { projectCard } from './projects.js';
+import { pagesEnabled } from '../features/pages.js';
 
 export function pageFavorites() {
   const ps = visibleProjects().filter(p => p.fav && canSee(p));
   const ts = allTasks().filter(t => t.fav);
   return `<div class="page wide">
-    <div class="ph"><div><h1>Favorites</h1><p>Projects and tasks you've starred for quick access.</p></div></div>
+    <div class="ph"><div><h1>Favorites</h1><p>${pagesEnabled ? 'Projects, tasks, and pages' : 'Projects and tasks'} you've starred for quick access.</p></div></div>
+    ${pagesEnabled ? '<section class="studio-page-favorites" data-page-favorites></section>' : ''}
     ${
       !ps.length && !ts.length
         ? `<div class="panel">${empty('star', 'No favorites yet', 'Star a project or task to pin it here.', `<button class="btn btn-secondary btn-sm" data-a="go" data-r="projects">Browse projects</button>`)}</div>`

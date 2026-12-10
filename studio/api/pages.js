@@ -2,7 +2,7 @@ import { env } from 'node:process';
 import { cookie, refreshCookie, getCookie, safeToken } from './workspace.js';
 import { UUID, titleValue, validDoc } from '../src/features/pages-model.js';
 
-const summary = 'id,parent_id,title,revision,pinned,archived,updated_at';
+const summary = 'id,parent_id,title,revision,pinned,archived,updated_at,appearance:doc->studio';
 const bucket = 'studio-page-files';
 const projectOrigin = req => 'https://' + req.headers.host;
 
@@ -82,6 +82,15 @@ export default async function pagesHandler(req, res) {
     if (Object.hasOwn(body, 'doc')) {
       if (!validDoc(body.doc)) return fail(400, 'Invalid or oversized page content.');
       changes.doc = body.doc;
+      // Older editor tabs do not include the appearance object. Keep it on
+      // those content-only saves, without allowing a stale revision through.
+      if (!Object.hasOwn(body.doc, 'studio')) {
+        const [current] = await read(await rest({ ...byId(query.id), revision: 'eq.' + body.revision, select: 'appearance:doc->studio' }));
+        if (current?.appearance) {
+          changes.doc = { ...body.doc, studio: current.appearance };
+          if (!validDoc(changes.doc)) return fail(400, 'Invalid or oversized page content.');
+        }
+      }
     }
     if (!Object.keys(changes).length) return fail(400, 'No page changes.');
     const [row] = await read(
