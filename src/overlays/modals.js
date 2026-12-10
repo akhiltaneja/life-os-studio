@@ -9,6 +9,7 @@ import { teamModal } from '../features/teams.js';
 import { NEW_PROJECT_CATEGORY, projectCategoryOptions } from '../core/project-organization.js';
 import { PROJECT_LINK_FIELDS } from '../core/project-links.js';
 import { projOverview } from '../views/project-overview.js';
+import { projectShareModal } from '../features/project-share.js';
 
 export function openModal(m) {
   S.ui.modalOpeners = S.ui.modalOpeners || [];
@@ -42,7 +43,7 @@ export function modalHtml(m) {
       return canSee(p) ? wrap('project-overview-modal', H(esc(p.name), 'Project overview') + projOverview(p)) : '';
     }
     case 'share':
-      return wrap('', shareModal(m, H));
+      return wrap('studio-share-dialog', projectShareModal(m, H));
     case 'invite':
       return wrap('', inviteModal(m, H));
     case 'confirm':
@@ -210,48 +211,6 @@ export function projectModal(m, H) {
   </form>
   <div class="modal-f"><span class="sp"></span><button class="btn btn-secondary" data-a="closeModal">Cancel</button><button class="btn btn-primary" data-a="submitProject">${m.edit ? 'Save changes' : 'Create project'}</button></div>`;
 }
-export const PERMS = ['Can view', 'Can comment', 'Can edit', 'Full access'];
-export function shareModal(m, H) {
-  const p = proj(m.id);
-  p.perms = p.perms || {};
-  p.access = p.access || 'workspace';
-  return `${H(`Share “${esc(p.name)}”`)}
-  <div class="modal-b">
-    <form class="row" style="gap:6px" data-submit="shareInvite"><div class="grow"><label class="sr" for="share-in">Invite by email</label><input class="input" id="share-in" placeholder="Add people by name or email" value="${esc(S.ui.shareQ || '')}" data-in="shareQ" autofocus></div>
-      <select class="select" id="share-perm" style="width:132px" aria-label="Permission">${PERMS.map(x => `<option ${x === 'Can edit' ? 'selected' : ''}>${x}</option>`).join('')}</select>
-      <button class="btn btn-primary" data-a="shareInvite" type="button">Invite</button></form>
-    ${
-      S.ui.shareQ
-        ? `<div class="panel" style="padding:4px">${
-            D()
-              .members.filter(
-                x => !p.members.includes(x.id) && (x.name.toLowerCase().includes(S.ui.shareQ.toLowerCase()) || x.email.includes(S.ui.shareQ.toLowerCase())),
-              )
-              .map(
-                x =>
-                  `<button class="mi" data-a="shareAdd" data-id="${p.id}" data-mid="${x.id}">${av(x.id, 'sm', false)}${esc(x.name)}<span class="r">${esc(x.email)}</span></button>`,
-              )
-              .join('') ||
-            `<div class="mi faint" style="cursor:default">${S.ui.shareQ.includes('@') ? `Press Invite to send an invitation to ${esc(S.ui.shareQ)}` : 'No matching members — enter an email to invite someone new'}</div>`
-          }</div>`
-        : ''
-    }
-    <div><div class="eyebrow" style="margin-bottom:4px">People with access</div>
-      ${p.members
-        .map(id => {
-          const x = mem(id);
-          if (!x) return '';
-          const perm = id === p.lead ? 'Full access' : p.perms[id] || (x.role === 'Guest' ? 'Can comment' : 'Can edit');
-          return `<div class="row" style="height:44px">${av(id, 'md', false)}<div class="grow"><div style="font-weight:500;font-size:13px">${esc(x.name)}${id === D().me ? ' <span class="faint" style="font-weight:400">(you)</span>' : ''}</div><div class="faint" style="font-size:11.5px">${esc(x.email)}${id === p.lead ? ' · Project lead' : ''}</div></div>
-          ${id === p.lead ? `<span class="muted" style="font-size:12.5px;padding-right:8px">Full access</span>` : `<select class="select" style="width:auto;height:26px;font-size:12px;border-color:transparent;background-color:transparent" data-in="sharePerm" data-id="${p.id}" data-mid="${id}" aria-label="Permission for ${esc(x.name)}">${PERMS.map(q => `<option ${q === perm ? 'selected' : ''}>${q}</option>`).join('')}<option value="__remove">Remove access</option></select>`}</div>`;
-        })
-        .join('')}
-    </div>
-    <div style="border-top:1px solid var(--divider);padding-top:12px"><div class="eyebrow" style="margin-bottom:8px">General access</div>
-      <div class="row" style="gap:10px"><span class="ftype" style="--c:var(--text-2)">${ic(p.access === 'private' ? 'lock' : 'building-2', 14)}</span><div class="grow"><select class="select" style="height:28px;width:auto;border-color:transparent;padding-left:4px;font-weight:500" data-in="shareAccess" data-id="${p.id}" aria-label="General access"><option value="private" ${p.access === 'private' ? 'selected' : ''}>Only people invited</option><option value="workspace" ${p.access === 'workspace' ? 'selected' : ''}>Everyone at ${esc(D().ws.name)}</option></select><div class="faint" style="font-size:11.5px;padding-left:4px">${p.access === 'private' ? 'Only people listed above can open this project.' : 'Anyone in the workspace can view and comment.'}</div></div></div></div>
-  </div>
-  <div class="modal-f"><button class="btn btn-secondary" data-a="copyLink" data-pid="${p.id}">${ic('link', 14)}Copy link</button><span class="sp"></span><button class="btn btn-primary" data-a="closeModal">Done</button></div>`;
-}
 export function inviteModal(m, H) {
   const err = S.ui.errors.invite;
   return `${H('Invite to ' + esc(D().ws.name), 'Invited people get an email with a link to join.')}
@@ -263,7 +222,7 @@ export function inviteModal(m, H) {
       .join('')}</select></div></div>
     <div class="alert info">${ic('info', 14)}<span><b>Guests</b> can only see projects they're added to and can't create projects.</span></div>
   </form>
-  <div class="modal-f"><button class="btn btn-ghost" data-a="copyInviteLink">${ic('link', 14)}Copy invite link</button><span class="sp"></span><button class="btn btn-secondary" data-a="closeModal">Cancel</button><button class="btn btn-primary" data-a="submitInvite" id="inv-submit">Send invites</button></div>`;
+  <div class="modal-f"><span class="sp"></span><button class="btn btn-secondary" data-a="closeModal">Cancel</button><button class="btn btn-primary" data-a="submitInvite" id="inv-submit">Send invites</button></div>`;
 }
 export function confirmModal(m) {
   const needs = m.typeName;

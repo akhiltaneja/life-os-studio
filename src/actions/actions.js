@@ -480,18 +480,15 @@ A.toggleFavProj = el => {
 A.copyLink = el => {
   S.ui.pop = null;
   render();
-  const d = el.dataset;
-  const path =
-    d.id && task(d.id)
-      ? `task/${task(d.id).key}`
-      : d.pid
-        ? `project/${proj(d.pid).key.toLowerCase()}`
-        : d.fid
-          ? `file/${d.fid}`
-          : d.id && proj(d.id)
-            ? `project/${proj(d.id).key.toLowerCase()}`
-            : '';
-  copy(`https://gr8rstudio.com/${D().ws.url}/${path}`);
+  const { id, pid, fid } = el.dataset;
+  const t = task(id);
+  const f = D().files.find(file => file.id === (fid || id));
+  const p = proj(t?.project || f?.project || pid || id);
+  if (!canSee(p) || p.archived) return toast('This item has no Studio link.', { kind: 'err' });
+  const primary = new URL(location.href);
+  primary.search = '';
+  primary.hash = 'project?' + new URLSearchParams({ id: p.id, tab: f ? 'files' : 'board', ...(t && { task: t.id }), ...(f && { file: f.id }) });
+  copy(primary.href, 'Private Studio link copied');
 };
 A.copyText = el => copy(el.dataset.text, 'Copied to clipboard');
 A.copyEmail = el => {
@@ -1552,91 +1549,13 @@ A.requestAccess = el => {
   toast(`Access requested. We'll notify you when ${mem(p?.lead)?.name || 'the owner'} responds.`);
 };
 
-/* sharing & invites */
+/* project sharing */
 A.share = el => {
-  const id = el.dataset.id || curProjectId();
-  S.ui.shareQ = '';
-  S.ui.pop = null;
-  openModal({ type: 'share', id });
+  const p = proj(el.dataset.id || curProjectId());
+  if (!canSee(p) || p.archived) return;
+  openModal({ type: 'share', id: p.id, name: p.name, copy: el.dataset.copy === 'true' });
 };
-IN.shareQ = el => {
-  S.ui.shareQ = el.value;
-  render();
-};
-A.shareAdd = el => {
-  const p = proj(el.dataset.id);
-  const m = mem(el.dataset.mid);
-  mutate(() => {
-    p.members.push(m.id);
-  });
-  S.ui.shareQ = '';
-  render();
-  toast(`${m.name} can now edit ${p.name}`);
-};
-A.shareInvite = () => {
-  const m = S.ui.modals[S.ui.modals.length - 1];
-  const p = proj(m.id);
-  const v = ($('#share-in')?.value || '').trim();
-  const perm = $('#share-perm')?.value;
-  if (!v) {
-    $('#share-in')?.focus();
-    return;
-  }
-  const ex = D().members.find(x => x.email.toLowerCase() === v.toLowerCase() || x.name.toLowerCase() === v.toLowerCase());
-  if (ex) {
-    if (!p.members.includes(ex.id))
-      mutate(() => {
-        p.members.push(ex.id);
-        p.perms = p.perms || {};
-        p.perms[ex.id] = perm;
-      });
-    S.ui.shareQ = '';
-    render();
-    toast(`Shared with ${ex.name}`);
-    return;
-  }
-  if (!/^\S+@\S+\.\S+$/.test(v)) {
-    toast('Enter a valid email address, like name@company.com', { kind: 'err' });
-    return;
-  }
-  const nm = v
-    .split('@')[0]
-    .replace(/[._-]+/g, ' ')
-    .replace(/\b\w/g, c => c.toUpperCase());
-  mutate(() => {
-    const id = uid('m');
-    D().members.push({ id, name: nm, email: v, role: 'Guest', team: p.team, title: 'Guest', c: '#6B7280', status: 'invited', last: null, tz: '—' });
-    p.members.push(id);
-    p.perms = p.perms || {};
-    p.perms[id] = perm;
-  });
-  S.ui.shareQ = '';
-  render();
-  toast(`Invitation sent to ${v}`);
-};
-IN.sharePerm = el => {
-  const p = proj(el.dataset.id);
-  const mid = el.dataset.mid;
-  if (el.value === '__remove') {
-    const snap = snapshot();
-    mutate(() => {
-      p.members = p.members.filter(x => x !== mid);
-    });
-    toast(`Removed ${mem(mid).name}`, { action: 'Undo', onAction: () => restore(snap) });
-  } else {
-    mutate(() => {
-      p.perms = p.perms || {};
-      p.perms[mid] = el.value;
-    });
-    toast(`${mem(mid).name}: ${el.value}`, { ms: 1800 });
-  }
-};
-IN.shareAccess = el => {
-  const p = proj(el.dataset.id);
-  mutate(() => {
-    p.access = el.value;
-  });
-};
+A.copyProjectShare = el => A.share({ dataset: { id: el.dataset.id, copy: 'true' } });
 A.invite = () => {
   S.ui.inviteDraft = '';
   S.ui.errors = {};
@@ -1693,7 +1612,6 @@ A.submitInvite = () => {
     toast(`${list.length} invitation${list.length > 1 ? 's' : ''} sent`);
   });
 };
-A.copyInviteLink = () => copy(`https://gr8rstudio.com/join/${D().ws.url}-7f3k2`, 'Invite link copied');
 A.resendInvite = el => {
   S.ui.pop = null;
   render();

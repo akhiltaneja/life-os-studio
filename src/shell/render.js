@@ -14,6 +14,7 @@ import { renderAuth } from '../pages/auth.js';
 import { SET_NAV } from '../pages/settings.js';
 import { routeFromHash, routeHash } from './route-location.js';
 import { mountPages, pagesEnabled } from '../features/pages.js';
+import { mountProjectShare } from '../features/project-share.js';
 
 export const ROUTE_NAMES = {
   home: 'Home',
@@ -183,6 +184,7 @@ export function render() {
   $('#app').innerHTML = S.ui.auth ? renderAuth() : renderShell();
   mountPages();
   $('#layer').innerHTML = renderLayer();
+  mountProjectShare(S.ui.modals.at(-1));
   makeFocusable();
   keep.forEach(([k, t, l]) => {
     const el = document.querySelector(`[data-keep="${CSS.escape(k)}"]`);
