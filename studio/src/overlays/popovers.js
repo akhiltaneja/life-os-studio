@@ -11,6 +11,7 @@ import { startOfWeek } from '../views/calendar.js';
 import { ctxMenu } from './context-menu.js';
 import { projectLinks } from '../core/project-links.js';
 import { sidebarCategoryKey } from '../core/sidebar-project-order.js';
+import { sidebarSections } from '../core/sidebar-sections.js';
 
 export function openPop(el, extra = {}) {
   const r = el.getBoundingClientRect();
@@ -171,6 +172,18 @@ export function popHtml(p) {
             `<button type="button" class="mi" role="menuitem" data-a="categoryOrderMove" data-id="${esc(p.id)}" data-v="${step}" ${keys[index + step] ? '' : 'disabled'}>${ic(step < 0 ? 'arrow-up' : 'arrow-down', 14)}<span>Move ${step < 0 ? 'up' : 'down'}</span></button>`,
         )
         .join('');
+      break;
+    }
+    case 'sidebarSection': {
+      const keys = sidebarSections(S.ui.sidebarSectionOrder);
+      const index = keys.indexOf(p.id);
+      if (index < 0) break;
+      inner = [-1, 1].map(step =>
+        `<button type="button" class="mi" role="menuitem" data-a="sidebarSectionMove" data-id="${esc(p.id)}" data-v="${step}" ${keys[index + step] ? '' : 'disabled'}>${ic(step < 0 ? 'arrow-up' : 'arrow-down', 14)}<span>Move ${step < 0 ? 'up' : 'down'}</span></button>`,
+      ).join('');
+      if (p.id === 'projects') inner += `<div class="msep"></div>
+        <button type="button" class="mi" role="menuitem" data-a="sidebarGroupsSet" data-v="close">${ic('fold-vertical', 14)}<span>Collapse all categories</span></button>
+        <button type="button" class="mi" role="menuitem" data-a="sidebarGroupsSet" data-v="open">${ic('unfold-vertical', 14)}<span>Expand all categories</span></button>`;
       break;
     }
     case 'project':

@@ -26,6 +26,7 @@ import { pageStates, pageSystem } from '../pages/design-system.js';
 import { pageArchive } from '../features/archive.js';
 import { pagesEnabled, pagesMarkup } from '../features/pages.js';
 import { sidebarCategoryKey } from '../core/sidebar-project-order.js';
+import { SIDEBAR_SECTIONS, sidebarGroupId, sidebarSections } from '../core/sidebar-sections.js';
 
 export function renderShell() {
   const u = S.ui;
@@ -85,6 +86,29 @@ export function renderSidebar() {
   const unreadAll = d.notifs.filter(n => !n.read).length;
   const myOpen = allTasks().filter(t => t.assignee === d.me && t.status !== 'done' && t.due && diffD(parse(t.due), TODAY) <= 0).length;
   const inProj = u.route === 'project' ? u.params.id : null;
+  const sectionTools = {
+    projects: { head: '<button type="button" class="side-projects-heading" data-a="go" data-r="projects">Projects</button>', extra: '<button class="ibtn ibtn-xs" data-a="newProject" data-tip="New project  P" aria-label="New project">' + ic('plus', 14) + '</button>', body: () => projectSidebarBody(u, inProj, d) },
+    tools: { body: () => `<a class="sitem" aria-label="Finance" href="/finance/overview">${ic('wallet', 16)}<span class="trunc">Finance</span></a>
+        <a class="sitem" aria-label="Coffee tracker" href="/coffee">${ic('coffee', 16)}<span class="trunc">Coffee tracker</span></a>` },
+    quick: { body: () => [
+      sItem('home', 'Home', 'house'),
+      sItem('inbox', 'Inbox', 'inbox', { ct: unreadInbox || '', dot: true }),
+      sItem('mytasks', 'My Tasks', 'circle-check', { ct: myOpen || '' }),
+      sItem('favorites', 'Favorites', 'star'),
+      sItem('notifications', 'Notifications', 'bell', { ct: unreadAll || '' }),
+    ].join('') },
+    teams: { extra: '<button class="ibtn ibtn-xs" data-a="newTeam" data-tip="New team" aria-label="New team">' + ic('plus', 14) + '</button>', body: () => teamsList().map(t => sItem('team', t.name, t.icon, { id: t.id })).join('') },
+    workspace: { body: () => [
+      sItem('overview', 'Overview', 'layout-dashboard'),
+      sItem('projects', 'Projects', 'folder-kanban'),
+      pagesEnabled ? sItem('pages', 'Pages', 'files') : '',
+      sItem('tasks', 'Tasks', 'list-checks'),
+      sItem('calendar', 'Calendar', 'calendar'),
+      sItem('timeline', 'Timeline', 'chart-gantt'),
+      sItem('members', 'Members', 'users'),
+      sItem('activity', 'Activity', 'activity'),
+    ].join('') },
+  };
   return `<nav class="side" aria-label="Main">
     <div class="side-top">
       <div class="row" style="gap:2px">
@@ -98,50 +122,7 @@ export function renderSidebar() {
     </div>
     <div class="side-scroll" data-keep="side">
       ${u.collapsed ? `<button class="sitem" data-a="toggleSide" data-tip="Expand sidebar" data-tip-pos="right" aria-label="Expand sidebar">${ic('panel-left', 16)}</button>` : ''}
-      ${sItem('home', 'Home', 'house')}
-      ${sItem('inbox', 'Inbox', 'inbox', { ct: unreadInbox || '', dot: true })}
-      ${sItem('mytasks', 'My Tasks', 'circle-check', { ct: myOpen || '' })}
-      ${sItem('favorites', 'Favorites', 'star')}
-      ${sItem('notifications', 'Notifications', 'bell', { ct: unreadAll || '' })}
-      <div class="sgroup">
-        <div class="sgroup-h">Workspace</div>
-        ${sItem('overview', 'Overview', 'layout-dashboard')}
-        ${sItem('projects', 'Projects', 'folder-kanban')}
-        ${pagesEnabled ? sItem('pages', 'Pages', 'files') : ''}
-        ${sItem('tasks', 'Tasks', 'list-checks')}
-        ${sItem('calendar', 'Calendar', 'calendar')}
-        ${sItem('timeline', 'Timeline', 'chart-gantt')}
-        ${sItem('members', 'Members', 'users')}
-        ${sItem('activity', 'Activity', 'activity')}
-      </div>
-      <div class="sgroup" id="side-projects">
-        <div class="sgroup-h"><button type="button" class="side-projects-heading" data-a="go" data-r="projects">Projects</button><button class="ibtn ibtn-xs" data-a="newProject" data-tip="New project  P" aria-label="New project">${ic('plus', 14)}</button></div>
-        ${sidebarProjectGroups()
-          .map(group => {
-            const { title, projects, pinned } = group;
-            const key = esc(sidebarCategoryKey(group) ?? '');
-            return `<div class="side-project-group" ${pinned ? '' : `data-category-drop="${key}"`} role="group" aria-label="${esc(title)}">
-                <div class="side-project-category" ${pinned ? '' : `draggable="true" data-drag-category="${key}"`}>
-                  ${pinned ? ic('pin', 11) : ''}<span class="trunc" title="${esc(title)}">${esc(title)}</span>
-                  ${pinned ? '' : `<button type="button" class="ibtn ibtn-xs side-order-handle" data-a="pop" data-pop="sidebarCategory" data-id="${key}" aria-haspopup="menu" aria-label="Reorder ${esc(title)}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" title="Drag to reorder, or open move options">${ic('grip-vertical', 13)}</button>`}
-                </div>
-                ${projects.map(p => sidebarProject(p, u, inProj)).join('')}
-              </div>`;
-          })
-          .join('')}
-        ${sItem('archive', 'Archive', 'archive', { ct: D().tasks.filter(t => t.archived).length + D().projects.filter(p => p.archived).length || '' })}
-      </div>
-      <div class="sgroup">
-        <div class="sgroup-h"><span>Teams</span><span class="sp"></span><button class="ibtn ibtn-xs" data-a="newTeam" data-tip="New team" aria-label="New team">${ic('plus', 14)}</button></div>
-        ${teamsList()
-          .map(t => sItem('team', t.name, t.icon, { id: t.id }))
-          .join('')}
-      </div>
-      <div class="sgroup">
-        <div class="sgroup-h">Life OS</div>
-        <a class="sitem" aria-label="Finance" href="/finance/overview">${ic('wallet', 16)}<span class="trunc">Finance</span></a>
-        <a class="sitem" aria-label="Coffee tracker" href="/coffee">${ic('coffee', 16)}<span class="trunc">Coffee tracker</span></a>
-      </div>
+      ${sidebarSections(u.sidebarSectionOrder).map(key => sidebarSection(key, sectionTools[key], u)).join('')}
     </div>
     <div class="side-bot">
       <button class="sitem" data-a="studioAccount" aria-label="Workspace account">${ic('cloud', 16)}<span class="trunc" id="studio-sync">${esc(S.ui.studioStatus || 'Your workspace')}</span></button>
@@ -150,6 +131,40 @@ export function renderSidebar() {
       <button class="sitem" data-a="pop" data-pop="user" style="height:36px" ${u.collapsed ? 'data-tip="Profile" data-tip-pos="right"' : ''}>${av(d.me, 'presence', false)}<span class="trunc" style="color:var(--text);font-weight:500">${esc(S.prefs.name)}</span><span class="ct">${ic('chevrons-up-down', 13)}</span></button>
     </div>
   </nav>`;
+}
+
+function sidebarSection(key, item, u) {
+  const label = SIDEBAR_SECTIONS[key];
+  const open = u.collapsed || !u.closedSidebarSections?.[key];
+  const target = 'sidebar-section-' + key;
+  const disclosure = `data-a="sidebarSectionToggle" data-id="${key}" aria-controls="${target}" aria-expanded="${open}" aria-label="${open ? 'Collapse' : 'Expand'} ${esc(label)}"`;
+  const chevron = ic(open ? 'chevron-down' : 'chevron-right', 13);
+  return `<section class="sgroup side-section" data-section-drop="${key}" ${key === 'projects' ? 'id="side-projects"' : ''} aria-label="${esc(label)}">
+    <div class="sgroup-h side-section-heading" draggable="true" data-drag-section="${key}">
+      ${item.head ? `<button type="button" class="ibtn ibtn-xs side-disclosure" ${disclosure}>${chevron}</button>${item.head}` : `<button type="button" class="side-projects-heading side-section-toggle" ${disclosure}>${chevron}<span class="trunc">${esc(label)}</span></button>`}
+      ${item.extra || ''}
+      <button type="button" class="ibtn ibtn-xs side-order-handle" data-a="pop" data-pop="sidebarSection" data-id="${key}" aria-haspopup="menu" aria-label="Reorder ${esc(label)}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" title="Drag to reorder, or open move options">${ic('grip-vertical', 13)}</button>
+    </div>
+    <div id="${target}" ${open ? '' : 'hidden'}>${open ? item.body() : ''}</div>
+  </section>`;
+}
+
+function projectSidebarBody(u, inProj, d) {
+  return sidebarProjectGroups().map((group, index) => {
+    const { title, projects, pinned } = group;
+    const key = esc(sidebarCategoryKey(group) ?? '');
+    const id = esc(sidebarGroupId(group));
+    const open = u.collapsed || !u.closedSidebarCategories?.[sidebarGroupId(group)];
+    return `<div class="side-project-group" ${pinned ? '' : `data-category-drop="${key}"`} role="group" aria-label="${esc(title)}">
+      <div class="side-project-category" ${pinned ? '' : `draggable="true" data-drag-category="${key}"`}>
+        <button type="button" class="side-category-toggle" data-a="sidebarGroupToggle" data-id="${id}" aria-controls="sidebar-category-${index}" aria-expanded="${open}" aria-label="${esc(title)}">
+          ${ic(open ? 'chevron-down' : 'chevron-right', 12)}${pinned ? ic('pin', 11) : ''}<span class="trunc" title="${esc(title)}">${esc(title)}</span>
+        </button>
+        ${pinned ? '' : `<button type="button" class="ibtn ibtn-xs side-order-handle" data-a="pop" data-pop="sidebarCategory" data-id="${key}" aria-haspopup="menu" aria-label="Reorder ${esc(title)}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" title="Drag to reorder, or open move options">${ic('grip-vertical', 13)}</button>`}
+      </div>
+      <div id="sidebar-category-${index}" ${open ? '' : 'hidden'}>${open ? projects.map(p => sidebarProject(p, u, inProj)).join('') : ''}</div>
+    </div>`;
+  }).join('') + sItem('archive', 'Archive', 'archive', { ct: d.tasks.filter(t => t.archived).length + d.projects.filter(p => p.archived).length || '' });
 }
 
 function sidebarProject(p, u, inProj) {

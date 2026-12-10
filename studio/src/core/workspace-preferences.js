@@ -1,5 +1,6 @@
 import { PSTAT, ROLES } from './constants.js';
 import { normalizeSidebarCategories } from './sidebar-project-order.js';
+import { isSidebarSection, sidebarSections } from './sidebar-sections.js';
 
 // Save deliberate display and filter choices, not search text, drafts, or the current screen.
 const choices = {
@@ -43,6 +44,9 @@ export function workspaceUiPreferences(value) {
     collapsedGroups: booleanMap(value?.collapsedGroups),
     collapsedCols: booleanMap(value?.collapsedCols),
     sidebarCategoryOrder: normalizeSidebarCategories(value?.sidebarCategoryOrder),
+    sidebarSectionOrder: sidebarSections(value?.sidebarSectionOrder),
+    closedSidebarSections: Object.fromEntries(Object.entries(booleanMap(value?.closedSidebarSections)).filter(([key, flag]) => flag && isSidebarSection(key))),
+    closedSidebarCategories: Object.fromEntries(Object.entries(booleanMap(value?.closedSidebarCategories)).filter(([key, flag]) => flag && (key === 'pinned' || key.startsWith('category:')))),
   };
 }
 

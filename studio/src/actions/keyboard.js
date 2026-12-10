@@ -17,6 +17,11 @@ document.addEventListener('keydown', e => {
   const pl = S.ui.palette;
   if (!pl && !S.ui.pop && !S.ui.modals.length && e.altKey && !mod && !e.shiftKey && ['ArrowUp', 'ArrowDown'].includes(e.key)) {
     const direction = e.key === 'ArrowUp' ? -1 : 1;
+    if (t.matches?.('[data-pop="sidebarSection"]')) {
+      e.preventDefault();
+      A.sidebarSectionMove({ dataset: { id: t.dataset.id, v: direction } });
+      return;
+    }
     if (t.matches?.('[data-pop="sidebarCategory"]')) {
       e.preventDefault();
       A.categoryOrderMove({ dataset: { id: t.dataset.id, v: direction } });

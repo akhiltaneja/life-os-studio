@@ -15,6 +15,7 @@ import {
 } from '../core/project-organization.js';
 import { PROJECT_LINK_FIELDS, projectLinkDrafts, projectLinks, validateProjectLinks } from '../core/project-links.js';
 import { reorderSidebarCategories, reorderSidebarPeers, sidebarCategoryKey } from '../core/sidebar-project-order.js';
+import { isSidebarSection, reorderSidebarSections, setSidebarCategoriesClosed, sidebarGroupId, sidebarSections, SIDEBAR_SECTIONS } from '../core/sidebar-sections.js';
 import { isWorkspaceUiChoice } from '../core/workspace-preferences.js';
 import {
   D,
@@ -476,6 +477,46 @@ A.categoryOrderMove = el => {
   const step = Number(el.dataset.v);
   if (current < 0 || ![-1, 1].includes(step) || !keys[current + step]) return;
   moveSidebarCategory(key, keys[current + step], step > 0);
+};
+
+export function moveSidebarSection(id, target, after) {
+  const next = reorderSidebarSections(S.ui.sidebarSectionOrder, id, target, after);
+  if (!next) return;
+  S.ui.sidebarSectionOrder = next;
+  S.ui.pop = null;
+  save();
+  render();
+  toast(`Moved ${SIDEBAR_SECTIONS[id]}`, { ms: 1600 });
+}
+A.sidebarSectionMove = el => {
+  const order = sidebarSections(S.ui.sidebarSectionOrder);
+  const id = el.dataset.id;
+  const index = order.indexOf(id), step = Number(el.dataset.v);
+  if (index < 0 || ![-1, 1].includes(step) || !order[index + step]) return;
+  moveSidebarSection(id, order[index + step], step > 0);
+};
+function toggleClosed(key, id) {
+  const next = { ...S.ui[key] };
+  if (next[id]) delete next[id];
+  else next[id] = true;
+  S.ui[key] = next;
+  save();
+  render();
+}
+A.sidebarSectionToggle = el => {
+  if (isSidebarSection(el.dataset.id)) toggleClosed('closedSidebarSections', el.dataset.id);
+};
+A.sidebarGroupToggle = el => {
+  if (sidebarProjectGroups().some(group => sidebarGroupId(group) === el.dataset.id)) toggleClosed('closedSidebarCategories', el.dataset.id);
+};
+A.sidebarGroupsSet = el => {
+  S.ui.closedSidebarCategories = setSidebarCategoriesClosed(S.ui.closedSidebarCategories, sidebarProjectGroups(), el.dataset.v === 'close');
+  const sections = { ...S.ui.closedSidebarSections };
+  delete sections.projects;
+  S.ui.closedSidebarSections = sections;
+  S.ui.pop = null;
+  save();
+  render();
 };
 A.toggleDrawerFull = () => {
   S.ui.drawerFull = !S.ui.drawerFull;
