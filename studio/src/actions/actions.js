@@ -43,6 +43,7 @@ import { applyView, viewOf } from '../shell/view-engine.js';
 import { TEMPLATES, closeModal, openModal } from '../overlays/modals.js';
 import { closePop, openPop, tgt } from '../overlays/popovers.js';
 import { strengthMeter } from '../pages/settings.js';
+import { createWorkspacePage } from '../features/pages.js';
 
 export const A = {},
   IN = {},
@@ -193,6 +194,10 @@ export function projectFromKey(key) {
 }
 
 /* ---------- navigation ---------- */
+A.newWorkspacePage = async () => {
+  closePop();
+  await createWorkspacePage();
+};
 A.go = el => {
   const r = el.dataset.r;
   const p = {};

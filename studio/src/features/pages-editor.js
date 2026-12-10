@@ -2,9 +2,10 @@ import { Editor, Node } from '@tiptap/core';
 import { StarterKit } from '@tiptap/starter-kit';
 import { TaskItem } from '@tiptap/extension-task-item';
 import { TaskList } from '@tiptap/extension-task-list';
-import { button, element, pagesDialog } from './pages.js';
+import { button, element, pagesDialog } from './pages-ui.js';
 import { FILE_TYPES, validDoc, webUrl } from './pages-model.js';
 import { blankTable, tableView } from './pages-table.js';
+import { createBlockControls } from './pages-block-controls.js';
 
 export function buildEditor(options) {
   const { surface, toolbar, row, onChange, onError } = options;
@@ -115,9 +116,12 @@ export function buildEditor(options) {
               );
             } else {
               const image = element('img', { alt: data.label || 'Page image', decoding: 'async' });
-              image.style.width = Math.max(20, Math.min(100, Number(data.width) || 70)) + '%';
+              const clampWidth = value => Math.max(20, Math.min(100, Math.round(value)));
+              let width = clampWidth(Number(data.width) || 70);
+              const preview = element('div', { className: 'studio-pages-image-preview' }, image);
+              preview.style.width = width + '%';
               const caption = element('span', { textContent: 'Loading image…' });
-              const figure = element('figure', {}, image, caption);
+              const figure = element('figure', {}, preview, caption);
               image.hidden = true;
               const load = () => {
                 caption.replaceChildren('Loading image…');
@@ -143,12 +147,44 @@ export function buildEditor(options) {
               load();
               dom.append(figure);
               if (!row.archived) {
-                const resize = element('input', { type: 'range', min: '20', max: '100', value: Number(data.width) || 70 });
-                resize.oninput = () => {
-                  image.style.width = resize.value + '%';
+                const resize = button('↔', null, 'studio-pages-image-handle');
+                resize.setAttribute('aria-label', 'Resize image with left and right arrow keys, or drag');
+                const previewWidth = value => {
+                  width = clampWidth(value);
+                  preview.style.width = width + '%';
+                  resize.title = 'Image width: ' + width + '%';
                 };
-                resize.onchange = () => setData({ ...data, width: Number(resize.value) }, false);
-                dom.append(element('label', { className: 'studio-pages-image-size' }, 'Image width', resize));
+                const commit = () => setData({ ...currentData(), width }, false);
+                let drag;
+                resize.onpointerdown = event => {
+                  if (event.button !== 0) return;
+                  event.preventDefault();
+                  drag = { x: event.clientX, width, full: Math.max(1, figure.clientWidth) };
+                  resize.setPointerCapture(event.pointerId);
+                };
+                resize.onpointermove = event => {
+                  if (drag) previewWidth(drag.width + ((event.clientX - drag.x) / drag.full) * 100);
+                };
+                resize.onpointerup = () => {
+                  if (drag) {
+                    drag = null;
+                    commit();
+                  }
+                };
+                resize.onpointercancel = () => {
+                  if (drag) {
+                    previewWidth(drag.width);
+                    drag = null;
+                  }
+                };
+                resize.onkeydown = event => {
+                  if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+                  event.preventDefault();
+                  previewWidth(width + (event.key === 'ArrowLeft' ? -5 : 5));
+                  commit();
+                };
+                previewWidth(width);
+                preview.append(resize);
               }
             }
           }
@@ -178,12 +214,21 @@ export function buildEditor(options) {
       },
   });
 
-  function addBlock(kind, data) {
+  function addBlock(kind, data, at) {
     if (disposed || !editor.isEditable) return;
+    const state = editor.state;
+    const pos = Number.isInteger(at) ? Math.min(at, state.doc.content.size) : state.selection.from;
+    const $pos = state.doc.resolve(pos);
+    const range =
+      $pos.parent.type.name === 'paragraph' && !$pos.parent.content.size
+        ? { from: $pos.before(), to: $pos.after() }
+        : state.selection.from === pos && !Number.isInteger(at)
+          ? { from: state.selection.from, to: state.selection.to }
+          : pos;
     editor
       .chain()
       .focus()
-      .insertContent([{ type: 'studioBlock', attrs: { kind, data } }, { type: 'paragraph' }])
+      .insertContentAt(range, [{ type: 'studioBlock', attrs: { kind, data } }, { type: 'paragraph' }])
       .run();
   }
   function addBookmark() {
@@ -212,23 +257,28 @@ export function buildEditor(options) {
     content.append(form);
     href.focus();
   }
+  async function uploadFile(file, pos) {
+    if (!file || !editor.isEditable) return;
+    const status = element('span', { textContent: 'Uploading ' + file.name + '…' });
+    toolbar.append(status);
+    const mapPosition = ({ transaction }) => {
+      pos = transaction.mapping.map(pos);
+    };
+    editor.on('transaction', mapPosition);
+    try {
+      const data = await options.upload(file);
+      addBlock(options.IMAGE_TYPES.includes(file.type) ? 'image' : 'file', data, pos);
+    } catch (error) {
+      if (!disposed) onError(error);
+    } finally {
+      editor.off('transaction', mapPosition);
+      status.remove();
+    }
+  }
   function chooseFile(image) {
     const picker = element('input', { type: 'file', accept: (image ? options.IMAGE_TYPES : FILE_TYPES).join(',') });
-    picker.onchange = async () => {
-      const file = picker.files[0];
-      if (!file) return;
-      const status = element('span', { textContent: 'Uploading ' + file.name + '…' });
-      status.setAttribute('role', 'status');
-      toolbar.append(status);
-      try {
-        const data = await options.upload(file);
-        addBlock(image ? 'image' : 'file', data);
-      } catch (error) {
-        onError(error);
-      } finally {
-        status.remove();
-      }
-    };
+    const pos = editor.state.selection.from;
+    picker.onchange = () => uploadFile(picker.files[0], pos);
     picker.click();
   }
   const commands = [
@@ -236,48 +286,17 @@ export function buildEditor(options) {
     ...[1, 2, 3].map(level => ['Heading ' + level, () => editor.chain().focus().setHeading({ level }).run()]),
     ['Bullet list', () => editor.chain().focus().toggleBulletList().run()],
     ['Numbered list', () => editor.chain().focus().toggleOrderedList().run()],
-    ['To-do list', () => editor.chain().focus().toggleTaskList().run()],
+    ['To-do list', () => editor.chain().focus().toggleTaskList().run(), 'checkbox check todo'],
+    ['Quote', () => editor.chain().focus().toggleBlockquote().run()],
+    ['Divider', () => editor.chain().focus().setHorizontalRule().run()],
     ['Image', () => chooseFile(true)],
     ['File attachment', () => chooseFile(false)],
     ['Web bookmark', addBookmark],
     ['Table', () => addBlock('table', blankTable())],
     ['Project', () => options.onProject(data => addBlock('project', data))],
-    ['Subpage', () => options.onSubpage(data => addBlock('page', data))],
+    ['Subpage', () => options.onSubpage(data => addBlock('page', data)), 'page new child'],
   ];
-  function insertMenu() {
-    const { modal, content } = pagesDialog('Add a block');
-    const search = element('input', { className: 'input', placeholder: 'Search blocks…', ariaLabel: 'Search blocks' });
-    const results = element('div', { className: 'studio-pages-picker' });
-    const run = action => {
-      modal.close();
-      action();
-    };
-    const filter = () => commands.filter(([label]) => label.toLowerCase().includes(search.value.trim().toLowerCase()));
-    const draw = () => {
-      results.replaceChildren(...filter().map(([label, action]) => button(label, () => run(action), 'studio-pages-choice')));
-      if (!results.childElementCount) results.append(element('p', { textContent: 'No matching blocks.' }));
-    };
-    search.oninput = draw;
-    search.onkeydown = event => {
-      if (event.key === 'Enter' && filter().length) {
-        event.preventDefault();
-        run(filter()[0][1]);
-      }
-      if (event.key === 'ArrowDown') {
-        event.preventDefault();
-        results.querySelector('button')?.focus();
-      }
-    };
-    results.onkeydown = event => {
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        event.preventDefault();
-        (event.key === 'ArrowDown' ? event.target.nextElementSibling : event.target.previousElementSibling || search)?.focus();
-      }
-    };
-    content.append(search, results);
-    draw();
-    search.focus();
-  }
+  const controls = row.archived ? null : createBlockControls(surface, commands);
 
   editor = new Editor({
     element: surface,
@@ -295,24 +314,47 @@ export function buildEditor(options) {
     ],
     editorProps: {
       attributes: { 'aria-label': 'Page content', class: 'studio-pages-prose', spellcheck: 'true' },
-      handleKeyDown: (view, event) => {
-        if (row.archived || event.isComposing || event.key !== '/' || event.ctrlKey || event.metaKey) return false;
-        const { $from } = view.state.selection;
-        if ($from.parent.type.name !== 'paragraph' || $from.parent.textContent.length) return false;
-        event.preventDefault();
-        insertMenu();
+      handleKeyDown: (_view, event) => controls?.keydown(event) || false,
+      handlePaste: (view, event) => {
+        if (!controls) return false;
+        const { from, empty, $from } = view.state.selection;
+        const file = event.clipboardData?.files[0];
+        if (file) {
+          uploadFile(file, from);
+          return true;
+        }
+        const raw = event.clipboardData?.getData('text/plain').trim();
+        const url = raw && !/\s/.test(raw) && webUrl(raw);
+        if (!url || !empty || $from.parent.type.name !== 'paragraph' || $from.parent.content.size) return false;
+        editor.commands.insertContent({ type: 'text', text: raw, marks: [{ type: 'link', attrs: { href: url } }] });
+        const end = editor.state.selection.from;
+        controls.bookmark(view.coordsAtPos(end), () => {
+          const $start = editor.state.doc.resolve(from);
+          if (editor.state.doc.textBetween(from, end) !== raw || $start.parent.textContent !== raw) return;
+          editor.commands.deleteRange({ from, to: end });
+          addBlock('bookmark', { url }, from);
+        });
+        return true;
+      },
+      handleDrop: (view, event) => {
+        const file = event.dataTransfer?.files[0];
+        if (!controls || !file) return false;
+        const target = view.posAtCoords({ left: event.clientX, top: event.clientY });
+        uploadFile(file, target?.pos ?? view.state.selection.from);
         return true;
       },
     },
+    onTransaction: event => controls?.update(event),
     onUpdate: ({ editor }) => onChange(editor.getJSON()),
   });
-  if (!row.archived)
-    toolbar.append(button('+ Add block', insertMenu), element('span', { className: 'studio-pages-hint', textContent: 'Type / on a blank line' }));
+  controls?.connect(editor);
   return {
+    focus: () => editor.commands.focus('start'),
     getJSON: () => editor.getJSON(),
     refreshReferences: () => references.forEach(refresh => refresh()),
     destroy: () => {
       disposed = true;
+      controls?.destroy();
       editor.destroy();
     },
   };

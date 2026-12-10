@@ -1,5 +1,5 @@
 import { COLUMN_TYPES, acceptsCell, resizeTableColumn, webUrl } from './pages-model.js';
-import { button, element, pagesDialog } from './pages.js';
+import { button, element, pagesDialog } from './pages-ui.js';
 
 const baseColumn = index => ({ name: 'Column ' + (index + 1), type: 'Text', width: 165, options: [] });
 export const blankTable = () => ({ columns: [baseColumn(0), baseColumn(1)], rows: [['', '']] });

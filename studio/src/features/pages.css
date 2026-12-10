@@ -3,6 +3,10 @@
   margin: 0 auto;
   padding: clamp(16px, 4vw, 56px);
 }
+.studio-pages:has(.studio-page-title) {
+  max-width: 850px;
+  padding-inline-start: clamp(40px, 6vw, 64px);
+}
 .studio-pages-header,
 .studio-pages-actions,
 .studio-pages-tools,
@@ -43,6 +47,30 @@
   margin-inline: auto 8px;
   font-size: 12px;
 }
+.studio-page-breadcrumbs,
+.studio-page-tree-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.studio-page-breadcrumbs {
+  flex-wrap: wrap;
+}
+.studio-page-breadcrumbs .btn {
+  min-height: 26px;
+  padding-inline: 6px;
+}
+.studio-page-tree-row {
+  padding-inline-start: calc(8px + min(var(--page-depth), 7) * 10px);
+}
+.studio-page-tree-spacer {
+  width: 20px;
+  flex: none;
+}
+.studio-page-tree-row .sitem {
+  min-width: 0;
+  height: 27px;
+}
 .studio-page-title {
   width: 100%;
   font: inherit;
@@ -68,6 +96,70 @@
 }
 .studio-pages-prose > :first-child {
   margin-top: 0;
+}
+.studio-pages-prose[contenteditable='true'] > p:first-child:last-child:has(> br.ProseMirror-trailingBreak)::before {
+  content: 'Start writing, or type / for blocks';
+  color: var(--text-3);
+  pointer-events: none;
+  float: left;
+  height: 0;
+}
+.studio-block-menu,
+.studio-block-gutter {
+  position: fixed;
+  z-index: 20;
+}
+.studio-block-menu[hidden],
+.studio-block-gutter[hidden] {
+  display: none;
+}
+.studio-block-gutter {
+  display: flex;
+  padding: 0 4px 0 2px;
+}
+.studio-block-gutter button {
+  width: 19px;
+  height: 23px;
+  color: var(--text-3);
+}
+.studio-block-grip {
+  cursor: grab;
+}
+.studio-block-menu {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  width: min(225px, calc(100vw - 16px));
+  max-height: min(290px, 45vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 8px 25px rgb(0 0 0 / 14%);
+}
+.studio-block-menu-label {
+  color: var(--text-3);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 8px;
+}
+.studio-block-menu-item {
+  padding: 5px 8px;
+  text-align: left;
+  border-radius: 5px;
+  font-size: 13px;
+  color: var(--text);
+}
+.studio-block-menu-item:is(:hover, [aria-selected='true']) {
+  background: var(--sunken);
+}
+.studio-drop-before {
+  box-shadow: 0 -2px var(--accent);
+}
+.studio-drop-after {
+  box-shadow: 0 2px var(--accent);
 }
 .studio-pages-prose p {
   min-height: 1.5em;
@@ -149,12 +241,22 @@
   height: auto;
   border-radius: 8px;
 }
-.studio-pages-image-size {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-3);
-  font-size: 12px;
+.studio-pages-image-preview {
+  position: relative;
+}
+.studio-pages-image-preview img {
+  width: 100%;
+}
+.studio-pages-image-handle {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  color: var(--text);
+  background: var(--surface);
+  cursor: ew-resize;
+  touch-action: none;
 }
 .studio-pages-table-scroll {
   overflow: auto;

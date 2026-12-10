@@ -1,14 +1,21 @@
 import { A } from '../actions/actions.js';
 import { canSee, D, proj, S } from '../core/store.js';
 import { go } from '../shell/render.js';
+import { esc } from '../core/utils.js';
+import { ic } from '../core/icons.js';
 import { studioSessionRequest, waitForProjectSync } from './private-workspace.js';
 import { FILE_LIMIT, FILE_TYPES, IMAGE_TYPES, titleValue, UUID } from './pages-model.js';
+import { button, element, pagesDialog } from './pages-ui.js';
 import './pages.css';
 
 export const pagesEnabled = import.meta.env.VITE_STUDIO_PAGES === 'true';
 const drafts = new Map();
 let mounted;
 let list;
+let creating = false;
+let focusPageTitle;
+const expandedPages = new Set();
+let treeRequest;
 
 async function api(method = 'GET', id, body, params = {}) {
   const query = new URLSearchParams(id ? { id, ...params } : params);
@@ -34,13 +41,44 @@ async function getPages() {
   } while (after);
   return rows;
 }
-export function element(tag, options = {}, ...children) {
-  const node = document.createElement(tag);
-  Object.assign(node, options);
-  node.append(...children);
-  return node;
+function refreshPageTree() {
+  const trees = document.querySelectorAll('[data-pages-tree]');
+  if (!trees.length) return;
+  const byParent = new Map();
+  for (const page of [...(list || [])].filter(page => !page.archived).sort((a, b) => Number(b.pinned) - Number(a.pinned) || a.title.localeCompare(b.title))) {
+    const bucket = byParent.get(page.parent_id ?? null) ?? [];
+    bucket.push(page);
+    byParent.set(page.parent_id ?? null, bucket);
+  }
+  const walk = (parent, depth) => {
+    if (depth > 12) return '';
+    return (byParent.get(parent) || [])
+      .map(page => {
+        if (!UUID.test(page.id)) return '';
+        const child = byParent.has(page.id);
+        const active = S.ui.route === 'page' && S.ui.params.id === page.id;
+        const opened = expandedPages.has(page.id);
+        return `<div class="studio-page-tree-item" style="--page-depth:${depth}"><div class="studio-page-tree-row">${
+          child
+            ? `<button type="button" class="ibtn ibtn-xs" aria-label="${opened ? 'Collapse' : 'Expand'} ${esc(page.title)}" aria-expanded="${opened}" data-page-tree-toggle="${page.id}">${ic(opened ? 'chevron-down' : 'chevron-right', 12)}</button>`
+            : '<span class="studio-page-tree-spacer"></span>'
+        }<button type="button" class="sitem ${active ? 'on' : ''}" data-a="go" data-r="page" data-id="${page.id}" ${active ? 'aria-current="page"' : ''}>${ic('file-text', 13)}<span class="trunc">${esc(page.title)}</span></button></div>${child && opened ? walk(page.id, depth + 1) : ''}</div>`;
+      })
+      .join('');
+  };
+  for (const tree of trees) {
+    tree.innerHTML = walk(null, 0);
+    tree.onclick = event => {
+      const toggle = event.target.closest('[data-page-tree-toggle]');
+      if (!toggle) return;
+      const id = toggle.dataset.pageTreeToggle;
+      if (expandedPages.has(id)) expandedPages.delete(id);
+      else expandedPages.add(id);
+      refreshPageTree();
+      tree.querySelector(`[data-page-tree-toggle="${id}"]`)?.focus({ preventScroll: true });
+    };
+  }
 }
-export const button = (label, action, className = 'btn btn-secondary') => element('button', { type: 'button', className, textContent: label, onclick: action });
 const open = id => go('page', { id });
 const activeProject = id => {
   const project = proj(id);
@@ -59,6 +97,7 @@ async function flush(draft) {
     try {
       draft.row = await api('PUT', draft.id, { ...pending, revision: draft.row.revision });
       if (list) list = list.map(row => (row.id === draft.id ? draft.row : row));
+      refreshPageTree();
     } catch (error) {
       draft.pending = { ...pending, ...draft.pending };
       draft.error = error;
@@ -95,54 +134,29 @@ function downloadDraft(draft) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function pagesDialog(label) {
-  const modal = element('dialog', { className: 'studio-pages-dialog' });
-  modal.setAttribute('aria-label', label);
-  const content = element('div', { className: 'studio-pages-dialog-body' });
-  modal.append(
-    element(
-      'header',
-      {},
-      element('h2', { textContent: label }),
-      button('Close', () => modal.close(), 'btn btn-ghost'),
-    ),
-    content,
-  );
-  document.body.append(modal);
-  modal.addEventListener('close', () => modal.remove());
-  modal.showModal();
-  return { modal, content };
-}
-
 async function addPage(parent, title) {
   const row = await api('POST', null, { title, parent_id: parent || null });
   if (list) list = [...list, row];
+  if (parent) expandedPages.add(parent);
+  refreshPageTree();
   return row;
 }
-function createPage(parent, onCreate = row => open(row.id)) {
-  const { modal, content } = pagesDialog(parent ? 'New subpage' : 'New page');
-  const form = element('form');
-  const name = element('input', { className: 'input', maxLength: 160, placeholder: 'Untitled', autofocus: true });
-  const status = element('p', { className: 'studio-pages-message' });
-  status.setAttribute('role', 'alert');
-  const submit = element('button', { className: 'btn btn-primary', type: 'submit', textContent: 'Create page' });
-  form.append(element('label', {}, 'Page title', name), status, submit);
-  form.onsubmit = async event => {
-    event.preventDefault();
-    submit.disabled = true;
-    try {
-      const row = await addPage(parent, name.value);
-      modal.close();
-      onCreate(row);
-    } catch (error) {
-      status.textContent = error.message;
-      submit.disabled = false;
-    }
-  };
-  content.append(form);
-  name.focus();
+export async function createWorkspacePage(trigger) {
+  if (!pagesEnabled || creating) return;
+  creating = true;
+  if (trigger) trigger.disabled = true;
+  try {
+    const row = await addPage(null, 'Untitled');
+    focusPageTitle = row.id;
+    open(row.id);
+  } catch (error) {
+    const { content } = pagesDialog('Could not create page');
+    content.append(element('p', { role: 'alert', textContent: error.message }));
+  } finally {
+    creating = false;
+    if (trigger) trigger.disabled = false;
+  }
 }
-
 function projectPicker(onPick, onError) {
   const { modal, content } = pagesDialog('Add a project');
   const query = element('input', { className: 'input', placeholder: 'Find a project…' });
@@ -208,7 +222,7 @@ function showIndex(ctx) {
     'header',
     { className: 'studio-pages-header' },
     element('div', {}, element('h1', { textContent: 'Pages' }), element('p', { textContent: 'Notes, files, and projects, together.' })),
-    button('+ New page', () => createPage(null), 'btn btn-primary'),
+    button('+ New page', event => createWorkspacePage(event.currentTarget), 'btn btn-primary'),
   );
   const content = element('div', { className: 'studio-pages-index' }, 'Loading pages…');
   host.replaceChildren(header, content);
@@ -216,6 +230,7 @@ function showIndex(ctx) {
     .then(rows => {
       if (mounted !== ctx) return;
       list = rows;
+      refreshPageTree();
       const byId = new Map(rows.map(row => [row.id, row]));
       const query = element('input', { className: 'input', placeholder: 'Find a page…' });
       query.setAttribute('aria-label', 'Find a page');
@@ -305,16 +320,29 @@ async function showPage(ctx) {
       title.value = titleValue(title.value);
     };
     const toolbar = element('div', { className: 'studio-pages-tools' });
+    toolbar.setAttribute('role', 'status');
     const surface = element('div', { className: 'studio-pages-editor' });
     const subpages = element('div', { className: 'studio-page-children' });
-    const existing = element(
-      'nav',
-      { className: 'studio-pages-actions', ariaLabel: 'Page actions' },
-      button('← All pages', () => go('pages'), 'btn btn-ghost'),
-      status,
-      pin,
-      archive,
-    );
+    const breadcrumbs = element('nav', { className: 'studio-page-breadcrumbs', ariaLabel: 'Page location' });
+    const drawBreadcrumbs = rows => {
+      const ancestors = [];
+      const byId = new Map(rows.map(item => [item.id, item]));
+      const seen = new Set([row.id]);
+      let parent = byId.get(row.parent_id);
+      while (parent && !seen.has(parent.id) && ancestors.length < 20) {
+        seen.add(parent.id);
+        ancestors.unshift(parent);
+        expandedPages.add(parent.id);
+        parent = byId.get(parent.parent_id);
+      }
+      breadcrumbs.replaceChildren(
+        button('Pages', () => go('pages'), 'btn btn-ghost'),
+        ...ancestors.flatMap(item => [element('span', { ariaHidden: 'true', textContent: '/' }), button(item.title, () => open(item.id), 'btn btn-ghost')]),
+      );
+      refreshPageTree();
+    };
+    drawBreadcrumbs(list || []);
+    const existing = element('nav', { className: 'studio-pages-actions', ariaLabel: 'Page actions' }, breadcrumbs, status, pin, archive);
     host.replaceChildren(existing, title, toolbar, detail, recovery, surface, subpages);
     const drawChildren = rows => {
       const children = rows.filter(item => item.parent_id === id && !item.archived);
@@ -330,12 +358,22 @@ async function showPage(ctx) {
       row,
       onChange: doc => change(draft, { doc }),
       onError: fail,
-      onSubpage: insert =>
-        createPage(id, sub => {
+      onSubpage: async insert => {
+        if (creating) return;
+        creating = true;
+        try {
+          const sub = await addPage(id, 'Untitled');
           if (mounted !== ctx) return;
           drawChildren(list || [sub]);
           insert({ id: sub.id });
-        }),
+          focusPageTitle = sub.id;
+          open(sub.id);
+        } catch (error) {
+          fail(error);
+        } finally {
+          creating = false;
+        }
+      },
       onProject: insert =>
         projectPicker(projectId => {
           if (mounted === ctx) insert({ id: projectId });
@@ -349,6 +387,16 @@ async function showPage(ctx) {
       IMAGE_TYPES,
     });
     ctx.editor = editor;
+    title.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' || event.isComposing || row.archived) return;
+      event.preventDefault();
+      editor.focus();
+    });
+    if (focusPageTitle === id) {
+      focusPageTitle = null;
+      title.focus();
+      title.select();
+    }
     ctx.export = () => ({ title: titleValue(title.value), doc: editor.getJSON() });
     ctx.update = () => {
       const state = effective(draft);
@@ -392,6 +440,7 @@ async function showPage(ctx) {
       if (mounted !== ctx) return;
       list = rows;
       drawChildren(rows);
+      drawBreadcrumbs(rows);
       editor.refreshReferences();
     } catch (error) {
       fail(error);
@@ -407,6 +456,17 @@ async function showPage(ctx) {
 }
 
 export function mountPages() {
+  if (pagesEnabled && document.querySelector('[data-pages-tree]')) {
+    refreshPageTree();
+    if (!list && !treeRequest) {
+      treeRequest = getPages()
+        .then(rows => {
+          list ||= rows;
+          refreshPageTree();
+        })
+        .catch(() => {});
+    }
+  }
   const slot = pagesEnabled && document.getElementById('studio-pages-slot');
   const id = S.ui.route === 'page' ? S.ui.params.id : null;
   if (slot && mounted?.id === id) {

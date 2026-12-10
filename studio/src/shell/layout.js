@@ -103,7 +103,7 @@ export function renderSidebar() {
     workspace: { body: () => [
       sItem('overview', 'Overview', 'layout-dashboard'),
       sItem('projects', 'Projects', 'folder-kanban'),
-      pagesEnabled ? sItem('pages', 'Pages', 'files') : '',
+      pagesEnabled ? sItem('pages', 'Pages', 'files') + (u.collapsed ? '' : '<div data-pages-tree></div>') : '',
       sItem('tasks', 'Tasks', 'list-checks'),
       sItem('calendar', 'Calendar', 'calendar'),
       sItem('timeline', 'Timeline', 'chart-gantt'),
