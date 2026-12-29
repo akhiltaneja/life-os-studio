@@ -32,7 +32,7 @@ jobs:
           npm ci
           VITE_STUDIO_PAGES=true npm run build
           cd ..
-          npx --yes esbuild@0.27.4 cloudflare-studio.mjs --bundle --format=esm --platform=browser --outfile=studio/dist/_worker.js
+          npx --yes esbuild@0.27.4 cloudflare-studio.mjs --bundle --format=esm --platform=browser --alias:node:process=cloudflare:workers --external:cloudflare:workers --outfile=studio/dist/_worker.js
           test -s studio/dist/index.html
       - name: Publish production
         shell: bash
